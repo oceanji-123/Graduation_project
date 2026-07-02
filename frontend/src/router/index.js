@@ -3,14 +3,60 @@ import { createRouter, createWebHistory } from 'vue-router'
 const routes = [
   {
     path: '/',
-    name: 'Home',
-    component: () => import('../views/Home.vue')
+    redirect: '/login'
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('../views/Login.vue')
+  },
+  {
+    path: '/student/home',
+    name: 'StudentHome',
+    component: () => import('../views/student/Home.vue')
+  },
+  {
+    path: '/teacher/home',
+    name: 'TeacherHome',
+    component: () => import('../views/teacher/Home.vue')
+  },
+  {
+    path: '/admin/home',
+    name: 'AdminHome',
+    component: () => import('../views/admin/Home.vue')
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+  const role = localStorage.getItem('role')
+
+  if (to.path === '/login') {
+    if (token) {
+      if (role === '0') {
+        next('/student/home')
+      } else if (role === '1') {
+        next('/teacher/home')
+      } else if (role === '2') {
+        next('/admin/home')
+      } else {
+        next()
+      }
+    } else {
+      next()
+    }
+  } else {
+    if (token) {
+      next()
+    } else {
+      next('/login')
+    }
+  }
 })
 
 export default router

@@ -1,0 +1,22 @@
+### 1. 测试学生注册
+POST http://localhost:8080/register
+Content-Type: application/json
+
+{
+  "username": "student1",
+  "password": "123456",
+  "role": 0
+}
+
+### 2. 测试学生登录
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "username": "student1",
+  "password": "123456"
+}
+
+### 3. 测试获取用户信息（把下面的token换成登录返回的token）
+GET http://localhost:8080/user/info
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIxIiwicm9sZSI6MCwiaWF0IjoxNzgyOTc3MDgxLCJleHAiOjE3ODM1ODE4ODF9.l7DbYZRFuaNxWkXHpOOOab6Qs1pLeAqRaiH_2UwW-jk
