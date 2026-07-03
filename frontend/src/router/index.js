@@ -13,12 +13,26 @@ const routes = [
   {
     path: '/student/home',
     name: 'StudentHome',
-    component: () => import('../views/student/Home.vue')
+    component: () => import('../views/student/Home.vue'),
+    meta: { role: '0' }
+  },
+  {
+    path: '/student/question',
+    name: 'StudentQuestion',
+    component: () => import('../views/student/Question.vue'),
+    meta: { role: '0' }
   },
   {
     path: '/teacher/home',
     name: 'TeacherHome',
-    component: () => import('../views/teacher/Home.vue')
+    component: () => import('../views/teacher/Home.vue'),
+    meta: { role: '1' }
+  },
+  {
+    path: '/teacher/question',
+    name: 'TeacherQuestion',
+    component: () => import('../views/teacher/Question.vue'),
+    meta: { role: '1' }
   },
   {
     path: '/admin/home',

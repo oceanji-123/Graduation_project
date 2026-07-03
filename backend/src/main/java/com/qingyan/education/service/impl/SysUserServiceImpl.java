@@ -52,7 +52,7 @@ public class SysUserServiceImpl implements SysUserService {
 
         Map<String, Object> result = new HashMap<>();
         result.put("token", token);
-        result.put("id", sysUser.getId());
+        result.put("userId", sysUser.getId());
         result.put("username", sysUser.getUsername());
         result.put("role", sysUser.getRole());
         result.put("realName", sysUser.getRealName());

@@ -12,7 +12,7 @@
         <template #header>
           <span>老师功能区</span>
         </template>
-        <p>这里是老师用户的操作界面</p>
+        <el-button type="primary" @click="goToQuestion">题库管理</el-button>
       </el-card>
     </div>
   </div>
@@ -29,6 +29,10 @@ const username = ref('')
 onMounted(() => {
   username.value = localStorage.getItem('username') || ''
 })
+
+const goToQuestion = () => {
+  router.push('/teacher/question')
+}
 
 const handleLogout = () => {
   localStorage.removeItem('token')

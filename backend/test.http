@@ -20,3 +20,63 @@ Content-Type: application/json
 ### 3. 测试获取用户信息（把下面的token换成登录返回的token）
 GET http://localhost:8080/user/info
 Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIxIiwicm9sZSI6MCwiaWF0IjoxNzgyOTc3MDgxLCJleHAiOjE3ODM1ODE4ODF9.l7DbYZRFuaNxWkXHpOOOab6Qs1pLeAqRaiH_2UwW-jk
+
+### 0. 注册老师账号
+POST http://localhost:8080/register
+Content-Type: application/json
+
+{
+  "username": "teacher1",
+  "password": "123456",
+  "role": 1
+}
+
+### 0. 老师登录（把返回的token复制下来，后面老师接口要用）
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "username": "teacher1",
+  "password": "123456"
+}
+
+### 1. 老师新增题目（Authorization换成老师的token）
+POST http://localhost:8080/question/add
+Content-Type: application/json
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIyIiwicm9sZSI6MSwiaWF0IjoxNzgzMDM5NTg4LCJleHAiOjE3ODM2NDQzODh9.m3CLXVMWiOTdialbu1m6VwsrNtA8BV8okeMZnyDhSYg
+
+{
+  "subject": "数学",
+  "questionType": 0,
+  "title": "1+1等于几？",
+  "optionA": "1",
+  "optionB": "2",
+  "optionC": "3",
+  "optionD": "4",
+  "answer": "B",
+  "analysis": "1+1=2，基础加法题",
+  "difficulty": 1,
+  "knowledgeId": 1
+}
+
+### 2. 老师查询所有题目（看新增的题是不是status=0待审核）
+GET http://localhost:8080/question/teacher/list?pageNum=1&pageSize=10
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIyIiwicm9sZSI6MSwiaWF0IjoxNzgzMDM5NTg4LCJleHAiOjE3ODM2NDQzODh9.m3CLXVMWiOTdialbu1m6VwsrNtA8BV8okeMZnyDhSYg
+
+### 3. 老师审核题目（把1换成新增题目返回的id）
+PUT http://localhost:8080/question/audit/1
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIyIiwicm9sZSI6MSwiaWF0IjoxNzgzMDM5NTg4LCJleHAiOjE3ODM2NDQzODh9.m3CLXVMWiOTdialbu1m6VwsrNtA8BV8okeMZnyDhSYg
+
+### 4. 学生查询已发布题目（用学生的token）
+GET http://localhost:8080/question/student/list?pageNum=1&pageSize=10
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIxIiwicm9sZSI6MCwiaWF0IjoxNzgyOTc3MDgxLCJleHAiOjE3ODM1ODE4ODF9.l7DbYZRFuaNxWkXHpOOOab6Qs1pLeAqRaiH_2UwW-jk
+
+### 5. 学生提交答案（questionId换成题目id，userAnswer选B）
+POST http://localhost:8080/question/submit
+Content-Type: application/json
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIxIiwicm9sZSI6MCwiaWF0IjoxNzgyOTc3MDgxLCJleHAiOjE3ODM1ODE4ODF9.l7DbYZRFuaNxWkXHpOOOab6Qs1pLeAqRaiH_2UwW-jk
+
+{
+  "questionId": 1,
+  "userAnswer": "B"
+}

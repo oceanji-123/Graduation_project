@@ -1,0 +1,133 @@
+-- 建库
+CREATE DATABASE IF NOT EXISTS qingyan_education DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE qingyan_education;
+
+-- 1. 用户表（三角色通用：0学生/1老师/2管理员，符合3NF：仅存账号基础信息，不存角色名、学习信息等冗余字段）
+CREATE TABLE sys_user (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    username VARCHAR(20) NOT NULL UNIQUE COMMENT '登录用户名',
+    password VARCHAR(100) NOT NULL COMMENT '加密密码',
+    real_name VARCHAR(20) COMMENT '真实姓名',
+    role TINYINT NOT NULL DEFAULT 0 COMMENT '角色：0学生/1老师/2管理员',
+    phone VARCHAR(11) COMMENT '手机号',
+    avatar VARCHAR(255) COMMENT '头像地址',
+    base_level VARCHAR(50) COMMENT '学生学习基础（仅学生用）',
+    target_exam VARCHAR(50) COMMENT '学生目标考试（仅学生用）',
+    status TINYINT NOT NULL DEFAULT 1 COMMENT '账号状态：0禁用/1启用',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+
+-- 2. 知识点表（符合3NF：仅存知识点内容，通过teacher_id关联老师，不存老师姓名冗余）
+CREATE TABLE knowledge_point (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    subject VARCHAR(20) NOT NULL COMMENT '所属科目',
+    chapter VARCHAR(50) NOT NULL COMMENT '所属章节',
+    point_name VARCHAR(100) NOT NULL COMMENT '知识点名称',
+    content TEXT NOT NULL COMMENT '知识点内容',
+    difficulty TINYINT NOT NULL DEFAULT 1 COMMENT '难度：1-5',
+    create_teacher_id BIGINT NOT NULL COMMENT '上传老师ID（关联sys_user.id）',
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0待审核/1已发布',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='知识点表';
+
+-- 3. 题库题目表（符合3NF：关联知识点ID、老师ID，不存知识点名、老师名冗余）
+CREATE TABLE exam_question (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    subject VARCHAR(20) NOT NULL COMMENT '所属科目',
+    question_type TINYINT NOT NULL DEFAULT 0 COMMENT '题型：0选择题/1判断题',
+    title TEXT NOT NULL COMMENT '题干',
+    option_a VARCHAR(255) COMMENT '选项A',
+    option_b VARCHAR(255) COMMENT '选项B',
+    option_c VARCHAR(255) COMMENT '选项C',
+    option_d VARCHAR(255) COMMENT '选项D',
+    answer VARCHAR(10) NOT NULL COMMENT '正确答案',
+    analysis TEXT COMMENT '答案解析',
+    difficulty TINYINT NOT NULL DEFAULT 1 COMMENT '难度：1-5',
+    knowledge_id BIGINT NOT NULL COMMENT '关联知识点ID（knowledge_point.id）',
+    create_teacher_id BIGINT NOT NULL COMMENT '上传老师ID（sys_user.id）',
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0待审核/1已发布',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='题库题目表';
+
+-- 4. 用户学情记录表（符合3NF：联合唯一索引user_id+knowledge_id，仅存统计数据，不存用户名、知识点名冗余）
+CREATE TABLE user_knowledge_record (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '学生ID（sys_user.id）',
+    knowledge_id BIGINT NOT NULL COMMENT '知识点ID（knowledge_point.id）',
+    master_score INT NOT NULL DEFAULT 0 COMMENT '掌握分数：0-100',
+    is_weak TINYINT NOT NULL DEFAULT 0 COMMENT '是否薄弱：0否/1是',
+    right_count INT NOT NULL DEFAULT 0 COMMENT '做对题数',
+    total_count INT NOT NULL DEFAULT 0 COMMENT '总做题数',
+    study_time INT NOT NULL DEFAULT 0 COMMENT '累计学习时长（分钟）',
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY idx_user_knowledge (user_id, knowledge_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户学情记录表';
+
+-- 5. 学习计划表（符合3NF：关联学生ID、审核老师ID，不存姓名冗余）
+CREATE TABLE study_plan (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '学生ID（sys_user.id）',
+    subject VARCHAR(20) NOT NULL COMMENT '科目',
+    content TEXT NOT NULL COMMENT '计划内容',
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0AI草稿/1待审核/2已发布',
+    audit_teacher_id BIGINT COMMENT '审核老师ID（sys_user.id）',
+    audit_remark VARCHAR(255) COMMENT '审核备注',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    audit_time DATETIME COMMENT '审核时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='学习计划表';
+
+-- 6. 学习任务表（符合3NF：关联用户ID、计划ID，不存冗余）
+CREATE TABLE study_task (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '学生ID（sys_user.id）',
+    plan_id BIGINT COMMENT '关联计划ID（study_plan.id）',
+    content VARCHAR(255) NOT NULL COMMENT '任务内容',
+    deadline DATE COMMENT '截止日期',
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0未完成/1已完成',
+    finish_time DATETIME COMMENT '完成时间',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='学习任务表';
+
+-- 7. AI会话表（符合3NF：仅存会话基础信息，关联用户ID）
+CREATE TABLE ai_session (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID（sys_user.id）',
+    title VARCHAR(100) NOT NULL DEFAULT '新会话' COMMENT '会话标题',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI会话表';
+
+-- 8. AI对话记录表（符合3NF：关联会话ID、用户ID、题目ID，不存冗余）
+CREATE TABLE ai_chat_record (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    session_id BIGINT NOT NULL COMMENT '会话ID（ai_session.id）',
+    user_id BIGINT NOT NULL COMMENT '用户ID（sys_user.id）',
+    user_question TEXT NOT NULL COMMENT '用户问题',
+    ai_answer TEXT NOT NULL COMMENT 'AI回答',
+    ref_question_id BIGINT COMMENT '引用题库题目ID（exam_question.id，可空）',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI对话记录表';
+
+-- 9. 资源商品表（符合3NF：独立存商品信息，不存冗余）
+CREATE TABLE edu_resource (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    type TINYINT NOT NULL COMMENT '资源类型：0真题/1视频/2会员',
+    title VARCHAR(100) NOT NULL COMMENT '商品名称',
+    price DECIMAL(10,2) NOT NULL DEFAULT 0.00 COMMENT '价格（元）',
+    cover VARCHAR(255) COMMENT '封面图地址',
+    file_url VARCHAR(255) COMMENT '文件/视频地址',
+    description TEXT COMMENT '商品描述',
+    status TINYINT NOT NULL DEFAULT 1 COMMENT '状态：0下架/1上架',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='资源商品表';
+
+-- 10. 订单表（符合3NF：关联用户ID、资源ID，不存用户名、商品名冗余，通过关联查询）
+CREATE TABLE edu_order (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    order_no VARCHAR(32) NOT NULL UNIQUE COMMENT '订单号',
+    user_id BIGINT NOT NULL COMMENT '用户ID（sys_user.id）',
+    resource_id BIGINT NOT NULL COMMENT '资源ID（edu_resource.id）',
+    amount DECIMAL(10,2) NOT NULL COMMENT '订单金额（元）',
+    pay_status TINYINT NOT NULL DEFAULT 0 COMMENT '支付状态：0未支付/1已支付',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    pay_time DATETIME COMMENT '支付时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单表';
