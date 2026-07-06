@@ -7,6 +7,7 @@ import com.qingyan.education.service.UserKnowledgeRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,7 @@ public class UserKnowledgeRecordServiceImpl implements UserKnowledgeRecordServic
         int masterScore = (int) ((record.getRightCount() * 100.0) / record.getTotalCount());
         record.setMasterScore(masterScore);
         record.setIsWeak(masterScore < 60 ? 1 : 0);
+        record.setUpdateTime(new Date());
 
         if (record.getId() == null) {
             userKnowledgeRecordMapper.insert(record);
