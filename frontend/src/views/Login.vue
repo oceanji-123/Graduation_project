@@ -15,6 +15,14 @@
           </el-button>
         </el-form-item>
       </el-form>
+      <div class="demo-accounts">
+        <el-divider>测试账号</el-divider>
+        <div class="account-tags">
+          <el-tag type="primary" class="account-tag" @click="fillAccount('admin', 'admin123')">管理员: admin / admin123</el-tag>
+          <el-tag type="success" class="account-tag" @click="fillAccount('teacher', 'teacher123')">教师: teacher / teacher123</el-tag>
+          <el-tag type="warning" class="account-tag" @click="fillAccount('student', 'student123')">学生: student / student123</el-tag>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -41,6 +49,11 @@ const rules = {
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' }
   ]
+}
+
+const fillAccount = (u, p) => {
+  form.username = u
+  form.password = p
 }
 
 const handleLogin = async () => {
@@ -95,5 +108,20 @@ const handleLogin = async () => {
 
 .login-btn {
   width: 100%;
+}
+
+.demo-accounts {
+  margin-top: 8px;
+}
+
+.account-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.account-tag {
+  cursor: pointer;
 }
 </style>
