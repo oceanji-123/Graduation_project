@@ -2,7 +2,10 @@
   <div class="knowledge-container">
     <div class="header">
       <span class="title">知识点管理</span>
-      <el-button type="primary" @click="openAddDialog">新增知识点</el-button>
+      <div>
+        <el-button link @click="goBack">返回首页</el-button>
+        <el-button type="primary" @click="openAddDialog">新增知识点</el-button>
+      </div>
     </div>
     <div class="content">
       <el-table :data="tableData" border>
@@ -181,6 +184,8 @@ const handleReview = async (row) => {
     ElMessage.error(err?.response?.data?.msg || '审核失败')
   }
 }
+
+const goBack = () => router.push('/teacher/home')
 
 const handleDelete = async (row) => {
   try {

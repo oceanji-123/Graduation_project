@@ -2,7 +2,10 @@
   <div class="question-container">
     <div class="header">
       <span class="title">题库管理</span>
-      <el-button type="primary" @click="openAddDialog">新增题目</el-button>
+      <div>
+        <el-button link @click="goBack">返回首页</el-button>
+        <el-button type="primary" @click="openAddDialog">新增题目</el-button>
+      </div>
     </div>
     <div class="content">
       <el-table :data="tableData" border>
@@ -119,6 +122,15 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="考试年份">
+          <el-input v-model="form.year" placeholder="如：2024" />
+        </el-form-item>
+        <el-form-item label="是否真题">
+          <el-radio-group v-model="form.isReal">
+            <el-radio :label="0">否</el-radio>
+            <el-radio :label="1">是</el-radio>
+          </el-radio-group>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -159,7 +171,9 @@ const form = ref({
   answer: '',
   analysis: '',
   difficulty: 1,
-  knowledgeId: ''
+  knowledgeId: '',
+  year: '',
+  isReal: 0
 })
 
 onMounted(() => {
@@ -229,7 +243,9 @@ const openAddDialog = () => {
     answer: '',
     analysis: '',
     difficulty: 1,
-    knowledgeId: ''
+    knowledgeId: '',
+    year: '',
+    isReal: 0
   }
   dialogVisible.value = true
 }
@@ -254,6 +270,8 @@ const handleReview = async (row) => {
     ElMessage.error(err?.response?.data?.msg || '审核失败')
   }
 }
+
+const goBack = () => router.push('/teacher/home')
 
 const handleDelete = async (row) => {
   try {
