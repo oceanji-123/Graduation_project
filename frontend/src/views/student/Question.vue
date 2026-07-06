@@ -142,7 +142,8 @@ const handleSubmit = async () => {
       userAnswer: selectedAnswer.value
     })
     console.log('提交结果:', res)
-    isCorrect.value = res.isCorrect || res.correct || false
+    const resultData = res.data || res
+    isCorrect.value = resultData.isCorrect || resultData.correct || false
     submitted.value = true
     resultVisible.value = true
   } catch (err) {
