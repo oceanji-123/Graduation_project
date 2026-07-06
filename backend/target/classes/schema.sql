@@ -143,3 +143,15 @@ CREATE TABLE IF NOT EXISTS user_wrong_question (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     UNIQUE KEY idx_user_question (user_id, question_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户错题表';
+
+-- 12. 考试记录表
+CREATE TABLE IF NOT EXISTS exam_record (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '学生ID（sys_user.id）',
+    subject VARCHAR(20) COMMENT '科目',
+    total_count INT DEFAULT 0 COMMENT '总题数',
+    right_count INT DEFAULT 0 COMMENT '答对题数',
+    score INT DEFAULT 0 COMMENT '得分（百分制）',
+    answers TEXT COMMENT 'JSON格式答题记录',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '考试时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='考试记录表';

@@ -13,6 +13,7 @@
           <span>学生功能区</span>
         </template>
         <el-button type="primary" @click="goToQuestion">在线做题</el-button>
+        <el-button type="primary" @click="goToMockExam" style="margin-left: 16px;">模拟考试</el-button>
         <el-button type="primary" @click="goToAiChat" style="margin-left: 16px;">AI辅助学习</el-button>
         <el-button type="primary" @click="goToStudyRecord" style="margin-left: 16px;">学情追踪</el-button>
         <el-button type="primary" @click="goToWrongQuestion" style="margin-left: 16px;">我的错题集</el-button>
@@ -37,6 +38,10 @@ onMounted(() => {
 
 const goToQuestion = () => {
   router.push('/student/question')
+}
+
+const goToMockExam = () => {
+  router.push('/student/mock-exam')
 }
 
 const goToAiChat = () => {

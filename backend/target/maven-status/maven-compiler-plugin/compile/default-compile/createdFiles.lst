@@ -1,6 +1,7 @@
 com\qingyan\education\mapper\ExamQuestionMapper.class
 com\qingyan\education\controller\AdminController.class
 com\qingyan\education\mapper\UserKnowledgeRecordMapper.class
+com\qingyan\education\service\ExamRecordService.class
 com\qingyan\education\controller\WrongQuestionController.class
 com\qingyan\education\service\impl\ExamQuestionServiceImpl.class
 com\qingyan\education\service\KnowledgePointService.class
@@ -16,6 +17,7 @@ com\qingyan\education\entity\SysUser.class
 com\qingyan\education\entity\package-info.class
 com\qingyan\education\service\impl\SysUserServiceImpl.class
 com\qingyan\education\service\ExamQuestionService.class
+com\qingyan\education\service\impl\ExamRecordServiceImpl.class
 com\qingyan\education\config\GlobalExceptionHandler.class
 com\qingyan\education\controller\ExamQuestionController.class
 com\qingyan\education\entity\ExamQuestion.class
@@ -24,13 +26,16 @@ com\qingyan\education\config\WebConfig.class
 com\qingyan\education\util\JwtUtil.class
 com\qingyan\education\service\impl\UserKnowledgeRecordServiceImpl.class
 com\qingyan\education\service\package-info.class
+com\qingyan\education\mapper\ExamRecordMapper.class
 com\qingyan\education\controller\package-info.class
 com\qingyan\education\service\UserKnowledgeRecordService.class
 com\qingyan\education\entity\UserKnowledgeRecord.class
 com\qingyan\education\common\Result.class
+com\qingyan\education\controller\ExamRecordController.class
 com\qingyan\education\entity\UserWrongQuestion.class
 com\qingyan\education\QingyanEducationApplication.class
 com\qingyan\education\service\UserWrongQuestionService.class
+com\qingyan\education\entity\ExamRecord.class
 com\qingyan\education\config\JwtInterceptor.class
 com\qingyan\education\service\AiChatService.class
 com\qingyan\education\config\MyMetaObjectHandler.class
