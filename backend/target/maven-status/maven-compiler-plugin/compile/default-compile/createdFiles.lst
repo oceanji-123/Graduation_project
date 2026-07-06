@@ -1,4 +1,5 @@
 com\qingyan\education\mapper\ExamQuestionMapper.class
+com\qingyan\education\controller\AdminController.class
 com\qingyan\education\mapper\UserKnowledgeRecordMapper.class
 com\qingyan\education\service\impl\ExamQuestionServiceImpl.class
 com\qingyan\education\service\KnowledgePointService.class

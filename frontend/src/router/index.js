@@ -73,7 +73,20 @@ const routes = [
   {
     path: '/admin/home',
     name: 'AdminHome',
-    component: () => import('../views/admin/Home.vue')
+    component: () => import('../views/admin/Home.vue'),
+    meta: { role: '2' }
+  },
+  {
+    path: '/admin/user-manage',
+    name: 'AdminUserManage',
+    component: () => import('../views/admin/UserManage.vue'),
+    meta: { role: '2' }
+  },
+  {
+    path: '/admin/knowledge-manage',
+    name: 'AdminKnowledgeManage',
+    component: () => import('../views/admin/KnowledgeManage.vue'),
+    meta: { role: '2' }
   }
 ]
 
