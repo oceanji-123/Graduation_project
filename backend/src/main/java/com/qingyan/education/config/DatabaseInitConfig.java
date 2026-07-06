@@ -1,5 +1,6 @@
 package com.qingyan.education.config;
 
+import cn.hutool.crypto.digest.BCrypt;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -73,9 +74,48 @@ public class DatabaseInitConfig implements CommandLineRunner {
                 System.out.println("sys_config 表创建成功");
             }
 
-            System.out.println("数据库表结构更新完成");
+            // 初始化默认管理员账号
+            ResultSet adminRs = stmt.executeQuery("SELECT COUNT(*) FROM sys_user WHERE username = 'admin'");
+            adminRs.next();
+            if (adminRs.getInt(1) == 0) {
+                String adminPw = BCrypt.hashpw("admin123");
+                stmt.execute("INSERT INTO sys_user (username, password, real_name, role, status) VALUES " +
+                    "('admin', '" + adminPw + "', '系统管理员', 2, 1)");
+                System.out.println("默认管理员账号创建成功: admin / admin123");
+            }
+
+            // 初始化默认教师账号
+            ResultSet teacherRs = stmt.executeQuery("SELECT COUNT(*) FROM sys_user WHERE username = 'teacher'");
+            teacherRs.next();
+            if (teacherRs.getInt(1) == 0) {
+                String teacherPw = BCrypt.hashpw("teacher123");
+                stmt.execute("INSERT INTO sys_user (username, password, real_name, role, status) VALUES " +
+                    "('teacher', '" + teacherPw + "', '测试教师', 1, 1)");
+                System.out.println("默认教师账号创建成功: teacher / teacher123");
+            }
+
+            // 初始化默认学生账号
+            ResultSet studentRs = stmt.executeQuery("SELECT COUNT(*) FROM sys_user WHERE username = 'student'");
+            studentRs.next();
+            if (studentRs.getInt(1) == 0) {
+                String studentPw = BCrypt.hashpw("student123");
+                stmt.execute("INSERT INTO sys_user (username, password, real_name, role, status, base_level, target_exam) VALUES " +
+                    "('student', '" + studentPw + "', '测试学生', 0, 1, '中等', '英语四级')");
+                System.out.println("默认学生账号创建成功: student / student123");
+            }
+
+            // 初始化默认系统配置
+            stmt.execute("INSERT IGNORE INTO sys_config (config_key, config_value, description) VALUES " +
+                "('system.name', '清言教育', '系统名称')," +
+                "('ai.model', 'qwen-turbo', 'AI默认模型')," +
+                "('register.open', '1', '是否开放注册（1是/0否）')," +
+                "('exam.default_count', '20', '模拟考试默认题数')," +
+                "('exam.default_time', '30', '模拟考试默认时长（分钟）')");
+
+            System.out.println("数据库表结构更新完成，默认数据初始化完成");
         } catch (Exception e) {
             System.out.println("数据库表结构更新失败: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }
