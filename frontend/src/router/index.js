@@ -65,6 +65,18 @@ const routes = [
     meta: { role: '0' }
   },
   {
+    path: '/student/video-course',
+    name: 'StudentVideoCourse',
+    component: () => import('../views/student/VideoCourse.vue'),
+    meta: { role: '0' }
+  },
+  {
+    path: '/student/video-player/:id',
+    name: 'StudentVideoPlayer',
+    component: () => import('../views/student/VideoPlayer.vue'),
+    meta: { role: '0' }
+  },
+  {
     path: '/teacher/home',
     name: 'TeacherHome',
     component: () => import('../views/teacher/Home.vue'),
@@ -104,6 +116,12 @@ const routes = [
     path: '/admin/knowledge-manage',
     name: 'AdminKnowledgeManage',
     component: () => import('../views/admin/KnowledgeManage.vue'),
+    meta: { role: '2' }
+  },
+  {
+    path: '/admin/video-manage',
+    name: 'AdminVideoManage',
+    component: () => import('../views/admin/VideoManage.vue'),
     meta: { role: '2' }
   }
 ]
