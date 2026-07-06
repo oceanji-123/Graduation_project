@@ -4,6 +4,7 @@
       <span class="title">模拟考试</span>
       <div class="user-info">
         <span>欢迎, {{ username }}</span>
+        <el-button link @click="goBack">返回首页</el-button>
         <el-button link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
@@ -246,6 +247,8 @@ const loadHistory = async () => {
     ElMessage.error(err?.response?.data?.msg || '加载失败')
   }
 }
+
+const goBack = () => router.push('/student/home')
 
 const handleLogout = () => {
   localStorage.removeItem('token')

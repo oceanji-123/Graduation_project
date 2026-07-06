@@ -4,6 +4,7 @@
       <span class="title">我的错题集</span>
       <div class="user-info">
         <span>欢迎, {{ username }}</span>
+        <el-button link @click="goBack">返回首页</el-button>
         <el-button link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
@@ -99,6 +100,8 @@ const formatTime = (time) => {
   const date = new Date(time)
   return date.toLocaleDateString()
 }
+
+const goBack = () => router.push('/student/home')
 
 const handleLogout = () => {
   localStorage.removeItem('token')
