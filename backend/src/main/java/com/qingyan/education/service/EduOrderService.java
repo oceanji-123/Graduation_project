@@ -16,4 +16,8 @@ public interface EduOrderService {
     List<EduOrder> getUserOrders(Long userId);
 
     EduOrder getById(Long id);
+
+    boolean checkPurchased(Long userId, Long resourceId);
+
+    List<Long> getPurchasedResourceIds(Long userId);
 }

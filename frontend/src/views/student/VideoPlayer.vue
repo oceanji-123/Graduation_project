@@ -11,17 +11,29 @@
     <div class="apple-content">
       <el-row :gutter="24">
         <el-col :span="16">
-          <div class="video-wrapper">
+          <!-- 未购买时显示拦截 -->
+          <div v-if="!isFree && !purchased && loadDone" class="video-locked">
+            <div class="lock-icon">🔒</div>
+            <div class="lock-title">需要先购买才能观看</div>
+            <div class="lock-price">价格：¥{{ videoInfo.price }}</div>
+            <el-button type="primary" size="large" :loading="buying" @click="buyAndPlay">立即购买</el-button>
+          </div>
+          <!-- 已购买或免费时播放 -->
+          <div v-else-if="loadDone" class="video-wrapper">
             <video
               v-if="videoInfo.fileUrl"
               :src="videoInfo.fileUrl"
               controls
               class="video-element"
+              autoplay
             ></video>
             <div v-else class="video-placeholder">
               <div class="placeholder-icon">🎬</div>
               <div class="placeholder-text">暂无视频文件</div>
             </div>
+          </div>
+          <div v-else class="video-loading">
+            <el-skeleton :rows="5" animated />
           </div>
         </el-col>
         <el-col :span="8">
@@ -35,7 +47,12 @@
             </div>
             <div class="info-item">
               <span class="info-label">价格：</span>
-              <span class="info-value price">{{ videoInfo.price > 0 ? videoInfo.price + '元' : '免费' }}</span>
+              <span class="info-value price">{{ videoInfo.price > 0 ? '¥' + videoInfo.price : '免费' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">状态：</span>
+              <el-tag v-if="purchased || isFree" type="success" size="small">已购买</el-tag>
+              <el-tag v-else type="danger" size="small">未购买</el-tag>
             </div>
             <div class="info-item">
               <span class="info-label">描述：</span>
@@ -58,6 +75,10 @@ const route = useRoute()
 const router = useRouter()
 const username = ref('')
 const videoInfo = ref({})
+const purchased = ref(false)
+const isFree = ref(false)
+const loadDone = ref(false)
+const buying = ref(false)
 
 onMounted(() => {
   const role = localStorage.getItem('role')
@@ -78,15 +99,39 @@ const loadVideoDetail = async () => {
   }
   try {
     const res = await request.get(`/resource/detail/${id}`)
-    videoInfo.value = res.data || res || {}
+    const data = res.data || res || {}
+    videoInfo.value = data
+    isFree.value = !data.price || data.price <= 0
+    // 检查购买状态
+    if (!isFree.value) {
+      const checkRes = await request.get(`/order/check-purchased/${id}`)
+      purchased.value = checkRes.data?.purchased || checkRes.purchased || false
+    } else {
+      purchased.value = true // 免费自动拥有
+    }
   } catch (err) {
     ElMessage.error(err?.response?.data?.msg || '加载失败')
+  } finally {
+    loadDone.value = true
   }
 }
 
-const goBack = () => {
-  router.push('/student/video-course')
+const buyAndPlay = async () => {
+  buying.value = true
+  try {
+    const res = await request.post('/order/create', { resourceId: videoInfo.value.id })
+    const orderData = res.data || res
+    await request.post('/order/pay', { orderId: orderData.orderId })
+    ElMessage.success(`购买成功！¥${videoInfo.value.price} （模拟支付）`)
+    purchased.value = true
+  } catch (err) {
+    ElMessage.error(err?.response?.data?.msg || '购买失败')
+  } finally {
+    buying.value = false
+  }
 }
+
+const goBack = () => router.push('/student/video-course')
 
 const handleLogout = () => {
   localStorage.removeItem('token')
@@ -106,7 +151,7 @@ const handleLogout = () => {
 
 .video-wrapper {
   background: #000;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
   aspect-ratio: 16 / 9;
 }
@@ -135,6 +180,40 @@ const handleLogout = () => {
 .placeholder-text {
   font-size: 16px;
   color: #999;
+}
+
+.video-locked {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border-radius: 12px;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  gap: 12px;
+}
+
+.lock-icon {
+  font-size: 64px;
+}
+
+.lock-title {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.lock-price {
+  font-size: 18px;
+  color: #f56c6c;
+  font-weight: bold;
+}
+
+.video-loading {
+  background: #000;
+  border-radius: 12px;
+  aspect-ratio: 16 / 9;
+  padding: 40px;
 }
 
 .info-item {

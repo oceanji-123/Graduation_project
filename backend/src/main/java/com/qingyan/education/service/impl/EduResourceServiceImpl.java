@@ -59,4 +59,13 @@ public class EduResourceServiceImpl implements EduResourceService {
         wrapper.orderByDesc(EduResource::getCreateTime);
         return eduResourceMapper.selectList(wrapper);
     }
+
+    @Override
+    public List<EduResource> getPublishedProducts() {
+        LambdaQueryWrapper<EduResource> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(EduResource::getStatus, 1);
+        wrapper.in(EduResource::getType, 0, 1); // 真题包 + 视频课程
+        wrapper.orderByDesc(EduResource::getCreateTime);
+        return eduResourceMapper.selectList(wrapper);
+    }
 }

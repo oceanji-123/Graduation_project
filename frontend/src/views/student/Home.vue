@@ -196,6 +196,36 @@
               <el-icon class="quick-arrow"><ArrowRight /></el-icon>
             </div>
           </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToProductCenter">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #FF9500, #E58300);">🏪</div>
+              <div class="quick-text">
+                <div class="quick-name">商品中心</div>
+                <div class="quick-desc">选购课程和真题包</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToVideoCourse">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #AF52DE, #8B5CF6);">🎬</div>
+              <div class="quick-text">
+                <div class="quick-name">视频课程</div>
+                <div class="quick-desc">观看购买的课程</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToMyOrder">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #34C759, #30B350);">📦</div>
+              <div class="quick-text">
+                <div class="quick-name">我的订单</div>
+                <div class="quick-desc">查看购买记录</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
         </el-row>
       </div>
     </div>
@@ -281,6 +311,9 @@ const goToRealQuestion = () => router.push('/student/real-question')
 const goToStudyRecord = () => router.push('/student/study-record')
 const goToPlanMy = () => router.push('/student/plan-my')
 const goToPlanApply = () => router.push('/student/plan-apply')
+const goToProductCenter = () => router.push('/student/product-center')
+const goToVideoCourse = () => router.push('/student/video-course')
+const goToMyOrder = () => router.push('/student/my-order')
 
 const handleLogout = () => {
   localStorage.removeItem('token')

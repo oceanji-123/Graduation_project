@@ -84,6 +84,25 @@ public class EduOrderServiceImpl implements EduOrderService {
         return eduOrderMapper.selectById(id);
     }
 
+    @Override
+    public boolean checkPurchased(Long userId, Long resourceId) {
+        LambdaQueryWrapper<EduOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(EduOrder::getUserId, userId);
+        wrapper.eq(EduOrder::getResourceId, resourceId);
+        wrapper.eq(EduOrder::getPayStatus, 1);
+        return eduOrderMapper.selectCount(wrapper) > 0;
+    }
+
+    @Override
+    public List<Long> getPurchasedResourceIds(Long userId) {
+        LambdaQueryWrapper<EduOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(EduOrder::getUserId, userId);
+        wrapper.eq(EduOrder::getPayStatus, 1);
+        wrapper.select(EduOrder::getResourceId);
+        List<EduOrder> orders = eduOrderMapper.selectList(wrapper);
+        return orders.stream().map(EduOrder::getResourceId).collect(java.util.stream.Collectors.toList());
+    }
+
     private String generateOrderNo() {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
         return "ORD" + sdf.format(new Date()) + (int)(Math.random() * 1000);

@@ -16,6 +16,7 @@
             <div class="video-cover">
               <img v-if="video.cover" :src="video.cover" alt="封面" />
               <div v-else class="cover-placeholder">🎬</div>
+              <div v-if="purchasedIds.includes(video.id)" class="owned-badge">已拥有</div>
             </div>
             <div class="video-info">
               <div class="video-title">{{ video.title }}</div>
@@ -41,6 +42,7 @@ import request from '@/api'
 const router = useRouter()
 const username = ref('')
 const videoList = ref([])
+const purchasedIds = ref([])
 
 onMounted(() => {
   const role = localStorage.getItem('role')
@@ -51,6 +53,7 @@ onMounted(() => {
   }
   username.value = localStorage.getItem('username') || ''
   loadVideos()
+  loadPurchased()
 })
 
 const loadVideos = async () => {
@@ -59,6 +62,16 @@ const loadVideos = async () => {
     videoList.value = res.data || res || []
   } catch (err) {
     ElMessage.error(err?.response?.data?.msg || '加载失败')
+  }
+}
+
+const loadPurchased = async () => {
+  try {
+    const res = await request.get('/order/my/resource-ids')
+    const data = res.data || res || {}
+    purchasedIds.value = data.resourceIds || []
+  } catch (err) {
+    // 静默失败
   }
 }
 
@@ -103,6 +116,7 @@ const handleLogout = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
 }
 
 .video-cover img {
@@ -113,6 +127,18 @@ const handleLogout = () => {
 
 .cover-placeholder {
   font-size: 64px;
+}
+
+.owned-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: linear-gradient(135deg, #34C759, #28a745);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .video-info {

@@ -18,4 +18,6 @@ public interface EduResourceService {
     IPage<EduResource> getResourceList(Integer type, int pageNum, int pageSize);
 
     List<EduResource> getPublishedVideos();
+
+    List<EduResource> getPublishedProducts();
 }

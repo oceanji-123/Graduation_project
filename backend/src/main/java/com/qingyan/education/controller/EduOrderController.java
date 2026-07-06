@@ -67,6 +67,32 @@ public class EduOrderController {
         return Result.success(list);
     }
 
+    @GetMapping("/check-purchased/{resourceId}")
+    public Result<Map<String, Object>> checkPurchased(@PathVariable Long resourceId) {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问");
+        }
+        Long userId = Long.valueOf(UserContext.getUserId());
+        boolean purchased = eduOrderService.checkPurchased(userId, resourceId);
+        Map<String, Object> result = new HashMap<>();
+        result.put("purchased", purchased);
+        return Result.success(result);
+    }
+
+    @GetMapping("/my/resource-ids")
+    public Result<Map<String, Object>> getMyPurchasedResourceIds() {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问");
+        }
+        Long userId = Long.valueOf(UserContext.getUserId());
+        List<Long> ids = eduOrderService.getPurchasedResourceIds(userId);
+        Map<String, Object> result = new HashMap<>();
+        result.put("resourceIds", ids);
+        return Result.success(result);
+    }
+
     @GetMapping("/admin/list")
     public Result<Map<String, Object>> getAdminOrderList(
             @RequestParam(defaultValue = "1") int pageNum,

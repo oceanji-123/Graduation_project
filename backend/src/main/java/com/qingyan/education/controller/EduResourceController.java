@@ -94,6 +94,16 @@ public class EduResourceController {
         return Result.success(list);
     }
 
+    @GetMapping("/published/list")
+    public Result<List<EduResource>> getPublishedProducts() {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问，仅学生可查看");
+        }
+        List<EduResource> list = eduResourceService.getPublishedProducts();
+        return Result.success(list);
+    }
+
     @GetMapping("/detail/{id}")
     public Result<EduResource> getResourceDetail(@PathVariable Long id) {
         EduResource resource = eduResourceService.getById(id);
