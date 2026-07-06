@@ -4,6 +4,7 @@
       <span class="title">商品中心</span>
       <div class="user-info">
         <span>欢迎, {{ username }}</span>
+        <el-button link @click="goBack">返回首页</el-button>
         <el-button link @click="goToMyOrder">我的订单</el-button>
         <el-button link @click="handleLogout">退出登录</el-button>
       </div>
@@ -95,6 +96,8 @@ const buyProduct = async (product) => {
 const goToMyOrder = () => {
   router.push('/student/my-order')
 }
+
+const goBack = () => router.push('/student/home')
 
 const handleLogout = () => {
   localStorage.removeItem('token')
