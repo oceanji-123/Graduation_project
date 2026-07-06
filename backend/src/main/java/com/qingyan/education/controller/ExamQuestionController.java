@@ -1,14 +1,18 @@
 package com.qingyan.education.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.qingyan.education.common.Result;
 import com.qingyan.education.common.UserContext;
 import com.qingyan.education.entity.ExamQuestion;
+import com.qingyan.education.mapper.ExamQuestionMapper;
 import com.qingyan.education.service.ExamQuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -17,6 +21,9 @@ public class ExamQuestionController {
 
     @Autowired
     private ExamQuestionService examQuestionService;
+
+    @Autowired
+    private ExamQuestionMapper examQuestionMapper;
 
     @PostMapping("/add")
     public Result<Map<String, Object>> addQuestion(@RequestBody ExamQuestion examQuestion) {
@@ -150,5 +157,49 @@ public class ExamQuestionController {
         } else {
             return Result.error(400, (String) result.get("message"));
         }
+    }
+
+    @GetMapping("/real/list")
+    public Result<Map<String, Object>> getRealQuestions(
+            @RequestParam(required = false) String year,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问，仅学生可查看");
+        }
+
+        Page<ExamQuestion> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<ExamQuestion> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ExamQuestion::getStatus, 1);
+        wrapper.eq(ExamQuestion::getIsReal, 1);
+        if (year != null && !year.isEmpty()) {
+            wrapper.eq(ExamQuestion::getYear, year);
+        }
+        wrapper.orderByDesc(ExamQuestion::getYear);
+        IPage<ExamQuestion> result = examQuestionMapper.selectPage(page, wrapper);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("list", result.getRecords());
+        data.put("total", result.getTotal());
+        return Result.success(data);
+    }
+
+    @GetMapping("/real/years")
+    public Result<List<String>> getRealQuestionYears() {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问，仅学生可查看");
+        }
+
+        LambdaQueryWrapper<ExamQuestion> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ExamQuestion::getStatus, 1);
+        wrapper.eq(ExamQuestion::getIsReal, 1);
+        wrapper.isNotNull(ExamQuestion::getYear);
+        wrapper.groupBy(ExamQuestion::getYear);
+        wrapper.orderByDesc(ExamQuestion::getYear);
+        List<ExamQuestion> list = examQuestionMapper.selectList(wrapper);
+        List<String> years = list.stream().map(ExamQuestion::getYear).distinct().toList();
+        return Result.success(years);
     }
 }

@@ -33,6 +33,12 @@ public class DatabaseInitConfig implements CommandLineRunner {
             if (!existingColumns.contains("create_teacher_id")) {
                 stmt.execute("ALTER TABLE exam_question ADD COLUMN create_teacher_id BIGINT COMMENT '上传老师id'");
             }
+            if (!existingColumns.contains("year")) {
+                stmt.execute("ALTER TABLE exam_question ADD COLUMN year VARCHAR(10) COMMENT '考试年份'");
+            }
+            if (!existingColumns.contains("is_real")) {
+                stmt.execute("ALTER TABLE exam_question ADD COLUMN is_real TINYINT DEFAULT 0 COMMENT '是否真题0否/1是'");
+            }
 
             stmt.execute("ALTER TABLE exam_question MODIFY COLUMN subject VARCHAR(20) COMMENT '科目'");
             stmt.execute("ALTER TABLE exam_question MODIFY COLUMN question_type TINYINT COMMENT '题型0选择/1判断'");

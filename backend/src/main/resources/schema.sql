@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS knowledge_point (
     content TEXT NOT NULL COMMENT '知识点内容',
     difficulty TINYINT NOT NULL DEFAULT 1 COMMENT '难度：1-5',
     create_teacher_id BIGINT NOT NULL COMMENT '上传老师ID（关联sys_user.id）',
+    year VARCHAR(10) COMMENT '考试年份',
+    is_real TINYINT NOT NULL DEFAULT 0 COMMENT '是否真题：0否/1是',
     status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0待审核/1已发布',
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='知识点表';

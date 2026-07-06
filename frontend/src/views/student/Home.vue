@@ -19,6 +19,7 @@
         <el-button type="primary" @click="goToWrongQuestion" style="margin-left: 16px;">我的错题集</el-button>
         <el-button type="primary" @click="goToPlanApply" style="margin-left: 16px;">申请学习计划</el-button>
         <el-button type="primary" @click="goToPlanMy" style="margin-left: 16px;">我的学习计划</el-button>
+        <el-button type="primary" @click="goToRealQuestion" style="margin-left: 16px;">历年真题</el-button>
       </el-card>
     </div>
   </div>
@@ -62,6 +63,10 @@ const goToPlanApply = () => {
 
 const goToPlanMy = () => {
   router.push('/student/plan-my')
+}
+
+const goToRealQuestion = () => {
+  router.push('/student/real-question')
 }
 
 const handleLogout = () => {

@@ -51,6 +51,12 @@ public class ExamQuestion {
     @TableField(value = "create_teacher_id", fill = FieldFill.INSERT)
     private Long createTeacherId;
 
+    @TableField("year")
+    private String year;
+
+    @TableField("is_real")
+    private Integer isReal;
+
     @TableField("status")
     private Integer status;
 
