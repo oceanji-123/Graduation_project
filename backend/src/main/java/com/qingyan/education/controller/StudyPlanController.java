@@ -83,6 +83,55 @@ public class StudyPlanController {
         return Result.success(task);
     }
 
+    @DeleteMapping("/delete/{id}")
+    public Result<Map<String, Object>> deletePlan(@PathVariable Long id) {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问，仅学生可删除");
+        }
+        String userId = UserContext.getUserId();
+        if (userId == null) {
+            return Result.error(401, "用户未登录");
+        }
+        boolean success = studyPlanService.deletePlan(id, Long.parseLong(userId));
+        if (success) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("message", "计划已删除");
+            return Result.success(result);
+        } else {
+            return Result.error("删除失败，计划不存在或无权限");
+        }
+    }
+
+    @PutMapping("/update/{id}")
+    public Result<Map<String, Object>> updatePlan(
+            @PathVariable Long id,
+            @RequestParam String content) {
+        Integer role = UserContext.getRole();
+        String userId = UserContext.getUserId();
+        if (userId == null) {
+            return Result.error(401, "用户未登录");
+        }
+        boolean success = studyPlanService.updatePlan(id, content, Long.parseLong(userId), role);
+        if (success) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("message", "计划已更新");
+            return Result.success(result);
+        } else {
+            return Result.error("更新失败，计划不存在或无权限");
+        }
+    }
+
+    @GetMapping("/student-plans")
+    public Result<List<Map<String, Object>>> getAllStudentPlans() {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 1) {
+            return Result.error(403, "无权限访问，仅教师可查看");
+        }
+        List<Map<String, Object>> plans = studyPlanService.getAllStudentPlans();
+        return Result.success(plans);
+    }
+
     @GetMapping("/audit/list")
     public Result<Map<String, Object>> getPendingAuditPlans(
             @RequestParam(defaultValue = "1") int pageNum,

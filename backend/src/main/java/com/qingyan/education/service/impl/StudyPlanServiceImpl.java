@@ -143,6 +143,62 @@ public class StudyPlanServiceImpl implements StudyPlanService {
     }
 
     @Override
+    public boolean deletePlan(Long id, Long userId) {
+        StudyPlan plan = studyPlanMapper.selectById(id);
+        if (plan == null) {
+            return false;
+        }
+        // 学生只能删除自己的计划
+        if (!plan.getUserId().equals(userId)) {
+            return false;
+        }
+        return studyPlanMapper.deleteById(id) > 0;
+    }
+
+    @Override
+    public boolean updatePlan(Long id, String content, Long userId, Integer role) {
+        StudyPlan plan = studyPlanMapper.selectById(id);
+        if (plan == null) {
+            return false;
+        }
+        // 学生只能修改自己的计划，老师可以修改任何学生的计划
+        if (role != null && role == 0 && !plan.getUserId().equals(userId)) {
+            return false;
+        }
+        plan.setContent(content);
+        return studyPlanMapper.updateById(plan) > 0;
+    }
+
+    @Override
+    public List<Map<String, Object>> getAllStudentPlans() {
+        List<StudyPlan> plans = studyPlanMapper.selectList(
+            new LambdaQueryWrapper<StudyPlan>()
+                .eq(StudyPlan::getStatus, 2)
+                .orderByDesc(StudyPlan::getCreateTime)
+        );
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (StudyPlan plan : plans) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", plan.getId());
+            map.put("userId", plan.getUserId());
+            map.put("subject", plan.getSubject());
+            map.put("content", plan.getContent());
+            map.put("status", plan.getStatus());
+            map.put("currentLevel", plan.getCurrentLevel());
+            map.put("targetScore", plan.getTargetScore());
+            map.put("dailyHours", plan.getDailyHours());
+            map.put("weakPoints", plan.getWeakPoints());
+            map.put("totalDays", plan.getTotalDays());
+            map.put("startDate", plan.getStartDate());
+            map.put("endDate", plan.getEndDate());
+            map.put("createTime", plan.getCreateTime());
+            map.put("planItems", plan.getPlanItems());
+            result.add(map);
+        }
+        return result;
+    }
+
+    @Override
     public IPage<StudyPlan> getPendingAuditPlans(int pageNum, int pageSize) {
         Page<StudyPlan> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<StudyPlan> wrapper = new LambdaQueryWrapper<>();

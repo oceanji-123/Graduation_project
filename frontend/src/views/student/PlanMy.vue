@@ -72,6 +72,12 @@
             <div class="phase-goal">目标：{{ phase.goal }}</div>
           </div>
         </div>
+
+        <!-- 计划操作 -->
+        <div class="plan-actions-bar">
+          <el-button type="danger" size="small" plain @click="deletePlan(plan.id)">删除计划</el-button>
+          <el-button type="primary" size="small" plain @click="goToApply">重新申请</el-button>
+        </div>
       </el-card>
 
       <!-- 无计划 -->
@@ -94,7 +100,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '../../api'
 
 const router = useRouter()
@@ -128,6 +134,23 @@ const parsedPhases = (planItems) => {
     return obj.phases || []
   } catch (e) {
     return []
+  }
+}
+
+const deletePlan = async (id) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这个学习计划吗？删除后不可恢复', '确认删除', {
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    await request.delete(`/plan/delete/${id}`)
+    ElMessage.success('计划已删除')
+    fetchPlanList()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '删除失败')
+    }
   }
 }
 
@@ -313,5 +336,14 @@ const handleLogout = () => {
 .back-btn {
   margin-top: 16px;
   text-align: right;
+}
+
+.plan-actions-bar {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #F0F0F0;
 }
 </style>

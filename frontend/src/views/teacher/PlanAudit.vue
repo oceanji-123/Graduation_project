@@ -8,38 +8,74 @@
       </div>
     </div>
     <div class="apple-content">
-      <el-card>
-        <template #header>
-          <span>待审核计划</span>
-        </template>
-        <el-table :data="planList" border style="width: 100%">
-          <el-table-column prop="subject" label="科目" width="100" />
-          <el-table-column prop="currentLevel" label="当前水平" width="90" />
-          <el-table-column prop="targetScore" label="目标分数" width="90">
-            <template #default="scope">
-              {{ scope.row.targetScore }} 分
+      <!-- 标签页切换 -->
+      <el-tabs v-model="activeTab" class="audit-tabs">
+        <el-tab-pane label="待审核计划" name="pending">
+          <el-card>
+            <el-table :data="planList" border style="width: 100%">
+              <el-table-column prop="subject" label="科目" width="100" />
+              <el-table-column prop="currentLevel" label="当前水平" width="90" />
+              <el-table-column prop="targetScore" label="目标分数" width="90">
+                <template #default="scope">
+                  {{ scope.row.targetScore }} 分
+                </template>
+              </el-table-column>
+              <el-table-column prop="dailyHours" label="每日时长" width="90">
+                <template #default="scope">
+                  {{ scope.row.dailyHours }} 小时
+                </template>
+              </el-table-column>
+              <el-table-column prop="totalDays" label="备考天数" width="90" />
+              <el-table-column prop="weakPoints" label="薄弱环节" show-overflow-tooltip />
+              <el-table-column prop="content" label="计划内容" show-overflow-tooltip min-width="200" />
+              <el-table-column prop="createTime" label="申请时间" width="160" />
+              <el-table-column label="操作" width="180" fixed="right">
+                <template #default="scope">
+                  <el-button type="primary" size="small" @click="viewDetail(scope.row)">查看详情</el-button>
+                  <el-button type="success" size="small" @click="handleAudit(scope.row)">审核通过</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="back-btn">
+              <el-button link type="primary" @click="goBack">返回首页</el-button>
+            </div>
+          </el-card>
+        </el-tab-pane>
+
+        <el-tab-pane label="所有学生计划" name="all">
+          <el-card>
+            <template #header>
+              <span>全部已审核学习计划</span>
             </template>
-          </el-table-column>
-          <el-table-column prop="dailyHours" label="每日时长" width="90">
-            <template #default="scope">
-              {{ scope.row.dailyHours }} 小时
-            </template>
-          </el-table-column>
-          <el-table-column prop="totalDays" label="备考天数" width="90" />
-          <el-table-column prop="weakPoints" label="薄弱环节" show-overflow-tooltip />
-          <el-table-column prop="content" label="计划内容" show-overflow-tooltip min-width="200" />
-          <el-table-column prop="createTime" label="申请时间" width="160" />
-          <el-table-column label="操作" width="180" fixed="right">
-            <template #default="scope">
-              <el-button type="primary" size="small" @click="viewDetail(scope.row)">查看详情</el-button>
-              <el-button type="success" size="small" @click="handleAudit(scope.row)">审核通过</el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-        <div class="back-btn">
-          <el-button link type="primary" @click="goBack">返回首页</el-button>
-        </div>
-      </el-card>
+            <el-table :data="allPlans" border style="width: 100%">
+              <el-table-column prop="userId" label="学生ID" width="90" />
+              <el-table-column prop="subject" label="科目" width="100" />
+              <el-table-column prop="currentLevel" label="当前水平" width="90" />
+              <el-table-column prop="targetScore" label="目标分数" width="90">
+                <template #default="scope">
+                  {{ scope.row.targetScore }} 分
+                </template>
+              </el-table-column>
+              <el-table-column prop="dailyHours" label="每日时长" width="90">
+                <template #default="scope">
+                  {{ scope.row.dailyHours }} 小时
+                </template>
+              </el-table-column>
+              <el-table-column prop="totalDays" label="备考天数" width="90" />
+              <el-table-column prop="weakPoints" label="薄弱环节" show-overflow-tooltip />
+              <el-table-column prop="startDate" label="开始日期" width="110" />
+              <el-table-column prop="endDate" label="结束日期" width="110" />
+              <el-table-column prop="createTime" label="创建时间" width="160" />
+              <el-table-column label="操作" width="200" fixed="right">
+                <template #default="scope">
+                  <el-button type="primary" size="small" @click="viewDetail(scope.row)">查看详情</el-button>
+                  <el-button type="warning" size="small" @click="openEdit(scope.row)">修改计划</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-card>
+        </el-tab-pane>
+      </el-tabs>
 
       <!-- 计划详情弹窗 -->
       <el-dialog v-model="detailVisible" title="计划详情" width="700px">
@@ -75,8 +111,28 @@
         </div>
         <template #footer>
           <el-button @click="detailVisible = false">关闭</el-button>
-          <el-button type="success" @click="handleAudit(selectedPlan); detailVisible = false">审核通过</el-button>
-          <el-button type="danger" @click="handleReject(selectedPlan); detailVisible = false">驳回</el-button>
+          <el-button v-if="activeTab === 'pending'" type="success" @click="handleAudit(selectedPlan); detailVisible = false">审核通过</el-button>
+          <el-button v-if="activeTab === 'pending'" type="danger" @click="handleReject(selectedPlan); detailVisible = false">驳回</el-button>
+        </template>
+      </el-dialog>
+
+      <!-- 修改计划弹窗 -->
+      <el-dialog v-model="editVisible" title="修改学习计划" width="600px">
+        <div v-if="editPlan" class="edit-form">
+          <el-form label-width="100px">
+            <el-form-item label="计划内容">
+              <el-input
+                v-model="editContent"
+                type="textarea"
+                :rows="8"
+                placeholder="请输入修改后的计划内容"
+              />
+            </el-form-item>
+          </el-form>
+        </div>
+        <template #footer>
+          <el-button @click="editVisible = false">取消</el-button>
+          <el-button type="primary" @click="saveEdit">保存</el-button>
         </template>
       </el-dialog>
     </div>
@@ -91,9 +147,14 @@ import request from '../../api'
 
 const router = useRouter()
 const username = ref('')
+const activeTab = ref('pending')
 const planList = ref([])
+const allPlans = ref([])
 const detailVisible = ref(false)
+const editVisible = ref(false)
 const selectedPlan = ref(null)
+const editPlan = ref(null)
+const editContent = ref('')
 
 onMounted(() => {
   const role = localStorage.getItem('role')
@@ -104,6 +165,7 @@ onMounted(() => {
   }
   username.value = localStorage.getItem('username') || ''
   fetchPlanList()
+  fetchAllPlans()
 })
 
 const fetchPlanList = async () => {
@@ -117,9 +179,37 @@ const fetchPlanList = async () => {
   }
 }
 
+const fetchAllPlans = async () => {
+  try {
+    const data = await request.get('/plan/student-plans')
+    allPlans.value = data || []
+  } catch (error) {
+    ElMessage.error(error.message || '获取学生计划失败')
+  }
+}
+
 const viewDetail = (row) => {
   selectedPlan.value = row
   detailVisible.value = true
+}
+
+const openEdit = (row) => {
+  editPlan.value = row
+  editContent.value = row.content || ''
+  editVisible.value = true
+}
+
+const saveEdit = async () => {
+  try {
+    await request.put(`/plan/update/${editPlan.value.id}`, null, {
+      params: { content: editContent.value }
+    })
+    ElMessage.success('计划已更新')
+    editVisible.value = false
+    fetchAllPlans()
+  } catch (error) {
+    ElMessage.error(error.message || '更新失败')
+  }
 }
 
 const parsedPhases = (planItems) => {
@@ -139,6 +229,7 @@ const handleAudit = async (row) => {
     })
     ElMessage.success('审核通过')
     fetchPlanList()
+    fetchAllPlans()
   } catch (error) {
     ElMessage.error(error.message || '审核失败')
   }
@@ -149,7 +240,7 @@ const handleReject = async (row) => {
     const { value } = await ElMessageBox.prompt('请输入驳回原因', '驳回计划', {
       confirmButtonText: '确认驳回',
       cancelButtonText: '取消',
-      inputPattern: /.+/, 
+      inputPattern: /.+/,
       inputErrorMessage: '请输入驳回原因'
     })
     await request.put(`/plan/audit/${row.id}`, null, {
@@ -187,6 +278,10 @@ const handleLogout = () => {
 .back-btn {
   margin-top: 16px;
   text-align: right;
+}
+
+.audit-tabs :deep(.el-tabs__header) {
+  margin-bottom: 16px;
 }
 
 .plan-detail {
@@ -264,5 +359,9 @@ const handleLogout = () => {
   font-size: 13px;
   color: #555;
   line-height: 1.6;
+}
+
+.edit-form {
+  padding: 8px 0;
 }
 </style>
