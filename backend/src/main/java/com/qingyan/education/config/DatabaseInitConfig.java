@@ -59,6 +59,20 @@ public class DatabaseInitConfig implements CommandLineRunner {
                 stmt.execute("ALTER TABLE exam_question DROP COLUMN update_time");
             }
 
+            // 检查并创建 sys_config 表
+            ResultSet sysConfigTables = metaData.getTables(null, null, "sys_config", null);
+            if (!sysConfigTables.next()) {
+                stmt.execute("CREATE TABLE sys_config (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID'," +
+                    "config_key VARCHAR(50) NOT NULL UNIQUE COMMENT '配置键'," +
+                    "config_value VARCHAR(500) COMMENT '配置值'," +
+                    "description VARCHAR(255) COMMENT '配置说明'," +
+                    "create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'," +
+                    "update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统配置表'");
+                System.out.println("sys_config 表创建成功");
+            }
+
             System.out.println("数据库表结构更新完成");
         } catch (Exception e) {
             System.out.println("数据库表结构更新失败: " + e.getMessage());

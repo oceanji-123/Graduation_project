@@ -44,25 +44,32 @@
 
       <!-- 功能入口 -->
       <el-row :gutter="16" class="menu-row">
-        <el-col :span="8">
+        <el-col :span="6">
           <el-card class="menu-card" @click="goToUserManage">
             <div class="menu-icon">👥</div>
             <div class="menu-title">用户管理</div>
             <div class="menu-desc">查看所有用户、禁用/启用账号、删除用户</div>
           </el-card>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           <el-card class="menu-card" @click="goToKnowledgeManage">
             <div class="menu-icon">📚</div>
             <div class="menu-title">知识库管理</div>
             <div class="menu-desc">管理所有知识点和题目、审核内容</div>
           </el-card>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           <el-card class="menu-card" @click="goToVideoManage">
             <div class="menu-icon">🎬</div>
             <div class="menu-title">视频课程管理</div>
             <div class="menu-desc">管理视频课程资源、上架/下架</div>
+          </el-card>
+        </el-col>
+        <el-col :span="6">
+          <el-card class="menu-card" @click="goToSystemConfig">
+            <div class="menu-icon">⚙️</div>
+            <div class="menu-title">系统配置</div>
+            <div class="menu-desc">管理系统参数、全局设置</div>
           </el-card>
         </el-col>
       </el-row>
@@ -109,6 +116,7 @@ const loadStats = async () => {
 const goToUserManage = () => router.push('/admin/user-manage')
 const goToKnowledgeManage = () => router.push('/admin/knowledge-manage')
 const goToVideoManage = () => router.push('/admin/video-manage')
+const goToSystemConfig = () => router.push('/admin/system-config')
 
 const handleLogout = () => {
   localStorage.removeItem('token')

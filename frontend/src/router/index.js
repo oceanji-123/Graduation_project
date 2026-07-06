@@ -123,6 +123,12 @@ const routes = [
     name: 'AdminVideoManage',
     component: () => import('../views/admin/VideoManage.vue'),
     meta: { role: '2' }
+  },
+  {
+    path: '/admin/system-config',
+    name: 'AdminSystemConfig',
+    component: () => import('../views/admin/SystemConfig.vue'),
+    meta: { role: '2' }
   }
 ]
 
