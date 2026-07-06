@@ -18,6 +18,11 @@
             {{ difficultyMap[row.difficulty] }}
           </template>
         </el-table-column>
+        <el-table-column prop="knowledgeId" label="关联知识点" width="120">
+          <template #default="{ row }">
+            {{ getKnowledgeName(row.knowledgeId) }}
+          </template>
+        </el-table-column>
         <el-table-column prop="status" label="状态">
           <template #default="{ row }">
             <el-tag :type="row.status == 0 ? 'warning' : 'success'">
@@ -99,13 +104,20 @@
         </el-form-item>
         <el-form-item label="难度">
           <el-select v-model="form.difficulty">
-            <el-option label="简单" value="0" />
-            <el-option label="中等" value="1" />
-            <el-option label="困难" value="2" />
+            <el-option label="简单" :value="1" />
+            <el-option label="中等" :value="2" />
+            <el-option label="困难" :value="3" />
           </el-select>
         </el-form-item>
-        <el-form-item label="知识点ID">
-          <el-input v-model="form.knowledgeId" type="number" />
+        <el-form-item label="知识点">
+          <el-select v-model="form.knowledgeId" placeholder="请选择知识点" filterable clearable>
+            <el-option
+              v-for="item in knowledgeList"
+              :key="item.id"
+              :label="item.pointName"
+              :value="item.id"
+            />
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -128,11 +140,12 @@ const page = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const tableData = ref([])
+const knowledgeList = ref([])
 
 const difficultyMap = {
-  '0': '简单',
-  '1': '中等',
-  '2': '困难'
+  1: '简单',
+  2: '中等',
+  3: '困难'
 }
 
 const form = ref({
@@ -157,6 +170,7 @@ onMounted(() => {
     return
   }
   loadData()
+  loadKnowledgeList()
 })
 
 watch(() => form.value.questionType, (newVal) => {
@@ -175,17 +189,32 @@ watch(() => form.value.questionType, (newVal) => {
 
 const loadData = async () => {
   try {
-    const res = await request.get('/api/question/teacher/list', {
+    const res = await request.get('/question/teacher/list', {
       params: {
         pageNum: page.value,
         pageSize: pageSize.value
       }
     })
-    tableData.value = res.list || res.data || []
-    total.value = res.total || 0
+    tableData.value = res.data?.list || res.list || []
+    total.value = res.data?.total || res.total || 0
   } catch (err) {
-    ElMessage.error(err)
+    ElMessage.error(err?.response?.data?.msg || '加载失败')
   }
+}
+
+const loadKnowledgeList = async () => {
+  try {
+    const res = await request.get('/knowledge/teacher/all')
+    knowledgeList.value = res.data || []
+  } catch (err) {
+    console.error('加载知识点列表失败', err)
+  }
+}
+
+const getKnowledgeName = (knowledgeId) => {
+  if (!knowledgeId) return '-'
+  const item = knowledgeList.value.find(k => k.id == knowledgeId)
+  return item ? item.pointName : '知识点' + knowledgeId
 }
 
 const openAddDialog = () => {
@@ -207,22 +236,22 @@ const openAddDialog = () => {
 
 const handleAdd = async () => {
   try {
-    await request.post('/api/question/add', form.value)
+    await request.post('/question/add', form.value)
     ElMessage.success('新增成功')
     dialogVisible.value = false
     loadData()
   } catch (err) {
-    ElMessage.error(err)
+    ElMessage.error(err?.response?.data?.msg || '新增失败')
   }
 }
 
 const handleReview = async (row) => {
   try {
-    await request.post('/api/question/review', { id: row.id })
+    await request.post('/question/review', { id: row.id })
     ElMessage.success('审核通过')
     loadData()
   } catch (err) {
-    ElMessage.error(err)
+    ElMessage.error(err?.response?.data?.msg || '审核失败')
   }
 }
 
@@ -231,12 +260,12 @@ const handleDelete = async (row) => {
     await ElMessageBox.confirm('确定要删除这道题目吗？', '提示', {
       type: 'warning'
     })
-    await request.post('/api/question/delete', { id: row.id })
+    await request.post('/question/delete', { id: row.id })
     ElMessage.success('删除成功')
     loadData()
   } catch (err) {
     if (err !== 'cancel') {
-      ElMessage.error(err)
+      ElMessage.error(err?.response?.data?.msg || '删除失败')
     }
   }
 }

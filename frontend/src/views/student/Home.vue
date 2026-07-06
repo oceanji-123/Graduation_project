@@ -13,6 +13,9 @@
           <span>学生功能区</span>
         </template>
         <el-button type="primary" @click="goToQuestion">在线做题</el-button>
+        <el-button type="primary" @click="goToAiChat" style="margin-left: 16px;">AI辅助学习</el-button>
+        <el-button type="primary" @click="goToPlanApply" style="margin-left: 16px;">申请学习计划</el-button>
+        <el-button type="primary" @click="goToPlanMy" style="margin-left: 16px;">我的学习计划</el-button>
       </el-card>
     </div>
   </div>
@@ -32,6 +35,18 @@ onMounted(() => {
 
 const goToQuestion = () => {
   router.push('/student/question')
+}
+
+const goToAiChat = () => {
+  router.push('/student/ai-chat')
+}
+
+const goToPlanApply = () => {
+  router.push('/student/plan-apply')
+}
+
+const goToPlanMy = () => {
+  router.push('/student/plan-my')
 }
 
 const handleLogout = () => {

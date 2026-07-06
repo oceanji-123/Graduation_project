@@ -13,6 +13,8 @@
           <span>老师功能区</span>
         </template>
         <el-button type="primary" @click="goToQuestion">题库管理</el-button>
+        <el-button type="primary" @click="goToKnowledge" style="margin-left: 16px;">知识点管理</el-button>
+        <el-button type="primary" @click="goToPlanAudit" style="margin-left: 16px;">计划审核</el-button>
       </el-card>
     </div>
   </div>
@@ -32,6 +34,14 @@ onMounted(() => {
 
 const goToQuestion = () => {
   router.push('/teacher/question')
+}
+
+const goToKnowledge = () => {
+  router.push('/teacher/knowledge')
+}
+
+const goToPlanAudit = () => {
+  router.push('/teacher/plan-audit')
 }
 
 const handleLogout = () => {

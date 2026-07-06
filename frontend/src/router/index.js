@@ -23,6 +23,24 @@ const routes = [
     meta: { role: '0' }
   },
   {
+    path: '/student/plan-apply',
+    name: 'StudentPlanApply',
+    component: () => import('../views/student/PlanApply.vue'),
+    meta: { role: '0' }
+  },
+  {
+    path: '/student/plan-my',
+    name: 'StudentPlanMy',
+    component: () => import('../views/student/PlanMy.vue'),
+    meta: { role: '0' }
+  },
+  {
+    path: '/student/ai-chat',
+    name: 'StudentAiChat',
+    component: () => import('../views/student/AiChat.vue'),
+    meta: { role: '0' }
+  },
+  {
     path: '/teacher/home',
     name: 'TeacherHome',
     component: () => import('../views/teacher/Home.vue'),
@@ -32,6 +50,18 @@ const routes = [
     path: '/teacher/question',
     name: 'TeacherQuestion',
     component: () => import('../views/teacher/Question.vue'),
+    meta: { role: '1' }
+  },
+  {
+    path: '/teacher/plan-audit',
+    name: 'TeacherPlanAudit',
+    component: () => import('../views/teacher/PlanAudit.vue'),
+    meta: { role: '1' }
+  },
+  {
+    path: '/teacher/knowledge',
+    name: 'TeacherKnowledge',
+    component: () => import('../views/teacher/Knowledge.vue'),
     meta: { role: '1' }
   },
   {

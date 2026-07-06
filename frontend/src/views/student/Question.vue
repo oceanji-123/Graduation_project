@@ -96,7 +96,7 @@ onMounted(() => {
 
 const loadData = async () => {
   try {
-    const res = await request.get('/api/question/student/list', {
+    const res = await request.get('/question/student/list', {
       params: {
         pageNum: page.value,
         pageSize: pageSize.value
@@ -119,7 +119,7 @@ const handleSubmit = async () => {
   }
   try {
     console.log('提交答案:', { questionId: currentQuestion.value.id, userAnswer: selectedAnswer.value })
-    const res = await request.post('/api/question/submit', {
+    const res = await request.post('/question/submit', {
       questionId: currentQuestion.value.id,
       userAnswer: selectedAnswer.value
     })

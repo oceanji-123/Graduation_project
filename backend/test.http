@@ -80,3 +80,20 @@ Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIxIiwicm9sZSI6MCwiaWF0IjoxNzgy
   "questionId": 1,
   "userAnswer": "B"
 }
+
+
+### 1. 学生申请生成数学学习计划（Authorization换成学生的token）
+POST http://localhost:8080/plan/apply?subject=数学
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIxIiwicm9sZSI6MCwiaWF0IjoxNzgyOTc3MDgxLCJleHAiOjE3ODM1ODE4ODF9.l7DbYZRFuaNxWkXHpOOOab6Qs1pLeAqRaiH_2UwW-jk
+
+### 2. 老师查看待审核计划列表（Authorization换成老师的token）
+GET http://localhost:8080/plan/audit/list?pageNum=1&pageSize=10
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIyIiwicm9sZSI6MSwiaWF0IjoxNzgzMDM5NTg4LCJleHAiOjE3ODM2NDQzODh9.m3CLXVMWiOTdialbu1m6VwsrNtA8BV8okeMZnyDhSYg
+
+### 3. 老师审核通过计划（把1换成申请返回的计划id，Authorization是老师的token）
+PUT http://localhost:8080/plan/audit/1?status=2&auditRemark=计划合理，同意发布
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIyIiwicm9sZSI6MSwiaWF0IjoxNzgzMDM5NTg4LCJleHAiOjE3ODM2NDQzODh9.m3CLXVMWiOTdialbu1m6VwsrNtA8BV8okeMZnyDhSYg
+
+### 4. 学生查看自己的已发布计划（Authorization是学生的token）
+GET http://localhost:8080/plan/my
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiIxIiwicm9sZSI6MCwiaWF0IjoxNzgyOTc3MDgxLCJleHAiOjE3ODM1ODE4ODF9.l7DbYZRFuaNxWkXHpOOOab6Qs1pLeAqRaiH_2UwW-jk

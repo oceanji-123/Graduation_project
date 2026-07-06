@@ -47,7 +47,7 @@ const handleLogin = async () => {
   await formRef.value.validate()
   loading.value = true
   try {
-    const response = await request.post('/api/login', form)
+    const response = await request.post('/login', form)
     const { token, userId, role, username } = response
     localStorage.setItem('token', token)
     localStorage.setItem('userId', userId)

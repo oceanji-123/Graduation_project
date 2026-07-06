@@ -1,0 +1,108 @@
+package com.qingyan.education.controller;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.qingyan.education.common.Result;
+import com.qingyan.education.common.UserContext;
+
+import com.qingyan.education.entity.StudyPlan;
+import com.qingyan.education.service.StudyPlanService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/plan")
+public class StudyPlanController {
+
+    @Autowired
+    private StudyPlanService studyPlanService;
+
+    @PostMapping("/apply")
+    public Result<Map<String, Object>> applyPlan(@RequestParam String subject) {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问，仅学生可提交计划申请");
+        }
+
+        String userId = UserContext.getUserId();
+        if (userId == null) {
+            return Result.error(401, "用户未登录");
+        }
+
+        boolean success = studyPlanService.applyPlan(subject, Long.parseLong(userId));
+        if (success) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("message", "计划申请提交成功，等待老师审核");
+            return Result.success(result);
+        } else {
+            return Result.error("计划申请提交失败");
+        }
+    }
+
+    @GetMapping("/my")
+    public Result<Map<String, Object>> getMyPublishedPlans() {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问，仅学生可查看");
+        }
+
+        String userId = UserContext.getUserId();
+        if (userId == null) {
+            return Result.error(401, "用户未登录");
+        }
+
+        List<StudyPlan> plans = studyPlanService.getMyPublishedPlans(Long.parseLong(userId));
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", plans);
+        return Result.success(result);
+    }
+
+    @GetMapping("/audit/list")
+    public Result<Map<String, Object>> getPendingAuditPlans(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 1) {
+            return Result.error(403, "无权限访问，仅教师可查看");
+        }
+
+        IPage<StudyPlan> page = studyPlanService.getPendingAuditPlans(pageNum, pageSize);
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", page.getRecords());
+        result.put("total", page.getTotal());
+        return Result.success(result);
+    }
+
+    @PutMapping("/audit/{id}")
+    public Result<Map<String, Object>> auditPlan(
+            @PathVariable Long id,
+            @RequestParam Integer status,
+            @RequestParam(required = false) String auditRemark) {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 1) {
+            return Result.error(403, "无权限访问，仅教师可审核");
+        }
+
+        String userId = UserContext.getUserId();
+        if (userId == null) {
+            return Result.error(401, "用户未登录");
+        }
+
+        try {
+            boolean success = studyPlanService.auditPlan(id, status, auditRemark, Long.parseLong(userId));
+            if (success) {
+                Map<String, Object> result = new HashMap<>();
+                String message = status == 2 ? "计划审核通过" : "计划已驳回";
+                result.put("message", message);
+                return Result.success(result);
+            } else {
+                return Result.error("审核失败，计划不存在");
+            }
+        } catch (IllegalArgumentException e) {
+            return Result.error(400, e.getMessage());
+        }
+    }
+}
