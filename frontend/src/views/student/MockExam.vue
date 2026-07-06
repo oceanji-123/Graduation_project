@@ -132,7 +132,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request from '@/api'
@@ -234,6 +234,12 @@ const submitExam = async () => {
     ElMessage.error(err?.response?.data?.msg || '交卷失败')
   }
 }
+
+watch(step, (newVal) => {
+  if (newVal === 'history') {
+    loadHistory()
+  }
+})
 
 const loadHistory = async () => {
   try {
