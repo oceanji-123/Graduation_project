@@ -181,7 +181,20 @@ router.beforeEach((to, from, next) => {
     }
   } else {
     if (token) {
-      next()
+      if (to.meta.role && to.meta.role !== role) {
+        // 角色不匹配，重定向到对应首页
+        if (role === '0') {
+          next('/student/home')
+        } else if (role === '1') {
+          next('/teacher/home')
+        } else if (role === '2') {
+          next('/admin/home')
+        } else {
+          next('/login')
+        }
+      } else {
+        next()
+      }
     } else {
       next('/login')
     }
