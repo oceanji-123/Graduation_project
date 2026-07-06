@@ -143,7 +143,8 @@ const handleSubmit = async () => {
         dailyHours: form.value.dailyHours,
         weakPoints: form.value.weakPoints || '',
         totalDays: form.value.totalDays
-      }
+      },
+      timeout: 60000
     })
     ElMessage.success('计划申请已提交，AI已生成学习计划，请等待老师审核')
     router.push('/student/plan-my')
