@@ -36,6 +36,12 @@ const username = ref('')
 const planList = ref([])
 
 onMounted(() => {
+  const role = localStorage.getItem('role')
+  if (role !== '0') {
+    ElMessage.warning('无权访问此页面')
+    router.push('/login')
+    return
+  }
   username.value = localStorage.getItem('username') || ''
   fetchPlanList()
 })
