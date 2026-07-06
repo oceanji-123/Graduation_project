@@ -2,7 +2,12 @@
   <div class="question-container">
     <div class="header">
       <span class="title">在线做题</span>
-      <span class="progress">第 {{ currentIndex + 1 }} / {{ questionList.length }} 题</span>
+      <div class="header-right">
+        <span class="progress">第 {{ currentIndex + 1 }} / {{ questionList.length }} 题</span>
+        <span>欢迎, {{ username }}</span>
+        <el-button link @click="goBack">返回首页</el-button>
+        <el-button link @click="handleLogout">退出登录</el-button>
+      </div>
     </div>
     <div class="content" v-if="currentQuestion">
       <el-card>
@@ -64,6 +69,7 @@ import { ElMessage } from 'element-plus'
 import request from '@/api'
 
 const router = useRouter()
+const username = ref('')
 const questionList = ref([])
 const currentIndex = ref(0)
 const selectedAnswer = ref('')
@@ -91,8 +97,20 @@ onMounted(() => {
     router.push('/teacher/home')
     return
   }
+  username.value = localStorage.getItem('username') || ''
   loadData()
 })
+
+const goBack = () => router.push('/student/home')
+
+const handleLogout = () => {
+  localStorage.removeItem('token')
+  localStorage.removeItem('userId')
+  localStorage.removeItem('role')
+  localStorage.removeItem('username')
+  ElMessage.success('已退出登录')
+  router.push('/login')
+}
 
 const loadData = async () => {
   try {
@@ -169,6 +187,12 @@ const handleNext = () => {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .title {
   font-size: 20px;
   font-weight: bold;
@@ -176,8 +200,8 @@ const handleNext = () => {
 }
 
 .progress {
+  color: #909399;
   font-size: 14px;
-  color: #606266;
 }
 
 .content {
