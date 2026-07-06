@@ -33,7 +33,7 @@ public class AiChatService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public String generateStudyPlan(String subject, String currentLevel, Integer targetScore,
-                                     Integer dailyHours, String weakPoints, Integer totalDays) {
+                                     Double dailyHours, String weakPoints, Integer totalDays) {
         if (apiKey == null || apiKey.contains("your-api-key")) {
             return null;
         }

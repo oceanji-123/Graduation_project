@@ -45,7 +45,7 @@ public class StudyPlan {
     private Integer targetScore;
 
     @TableField("daily_hours")
-    private Integer dailyHours;
+    private Double dailyHours;
 
     @TableField("weak_points")
     private String weakPoints;

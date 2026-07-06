@@ -25,7 +25,7 @@ public class StudyPlanController {
             @RequestParam String subject,
             @RequestParam String currentLevel,
             @RequestParam Integer targetScore,
-            @RequestParam Integer dailyHours,
+            @RequestParam Double dailyHours,
             @RequestParam(required = false) String weakPoints,
             @RequestParam Integer totalDays) {
         Integer role = UserContext.getRole();

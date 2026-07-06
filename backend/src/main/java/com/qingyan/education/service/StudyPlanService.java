@@ -9,7 +9,7 @@ import java.util.Map;
 public interface StudyPlanService {
 
     boolean applyPlan(String subject, Long userId, String currentLevel, Integer targetScore,
-                      Integer dailyHours, String weakPoints, Integer totalDays);
+                      Double dailyHours, String weakPoints, Integer totalDays);
 
     List<StudyPlan> getMyPublishedPlans(Long userId);
 

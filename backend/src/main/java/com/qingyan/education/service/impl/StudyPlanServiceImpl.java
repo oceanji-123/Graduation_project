@@ -30,7 +30,7 @@ public class StudyPlanServiceImpl implements StudyPlanService {
 
     @Override
     public boolean applyPlan(String subject, Long userId, String currentLevel, Integer targetScore,
-                              Integer dailyHours, String weakPoints, Integer totalDays) {
+                              Double dailyHours, String weakPoints, Integer totalDays) {
         // 调用AI生成学习计划
         String aiPlanJson = aiChatService.generateStudyPlan(subject, currentLevel, targetScore,
                 dailyHours, weakPoints, totalDays);
@@ -101,7 +101,7 @@ public class StudyPlanServiceImpl implements StudyPlanService {
     }
 
     private String generateMockPlanContent(String subject, String currentLevel, Integer targetScore,
-                                            Integer dailyHours, String weakPoints, Integer totalDays) {
+                                            Double dailyHours, String weakPoints, Integer totalDays) {
         return "【" + subject + "学习计划】\n\n" +
                 "当前水平：" + currentLevel + "\n" +
                 "目标分数：" + targetScore + "\n" +
