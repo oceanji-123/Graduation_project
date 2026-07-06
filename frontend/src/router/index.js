@@ -77,6 +77,18 @@ const routes = [
     meta: { role: '0' }
   },
   {
+    path: '/student/product-center',
+    name: 'StudentProductCenter',
+    component: () => import('../views/student/ProductCenter.vue'),
+    meta: { role: '0' }
+  },
+  {
+    path: '/student/my-order',
+    name: 'StudentMyOrder',
+    component: () => import('../views/student/MyOrder.vue'),
+    meta: { role: '0' }
+  },
+  {
     path: '/teacher/home',
     name: 'TeacherHome',
     component: () => import('../views/teacher/Home.vue'),
@@ -128,6 +140,18 @@ const routes = [
     path: '/admin/system-config',
     name: 'AdminSystemConfig',
     component: () => import('../views/admin/SystemConfig.vue'),
+    meta: { role: '2' }
+  },
+  {
+    path: '/admin/resource-manage',
+    name: 'AdminResourceManage',
+    component: () => import('../views/admin/ResourceManage.vue'),
+    meta: { role: '2' }
+  },
+  {
+    path: '/admin/order-manage',
+    name: 'AdminOrderManage',
+    component: () => import('../views/admin/OrderManage.vue'),
     meta: { role: '2' }
   }
 ]

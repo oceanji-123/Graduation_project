@@ -21,6 +21,8 @@
         <el-button type="primary" @click="goToPlanMy" style="margin-left: 16px;">我的学习计划</el-button>
         <el-button type="primary" @click="goToRealQuestion" style="margin-left: 16px;">历年真题</el-button>
         <el-button type="primary" @click="goToVideoCourse" style="margin-left: 16px;">视频课程</el-button>
+        <el-button type="primary" @click="goToProductCenter" style="margin-left: 16px;">商品中心</el-button>
+        <el-button type="primary" @click="goToMyOrder" style="margin-left: 16px;">我的订单</el-button>
       </el-card>
     </div>
   </div>
@@ -72,6 +74,14 @@ const goToRealQuestion = () => {
 
 const goToVideoCourse = () => {
   router.push('/student/video-course')
+}
+
+const goToProductCenter = () => {
+  router.push('/student/product-center')
+}
+
+const goToMyOrder = () => {
+  router.push('/student/my-order')
 }
 
 const handleLogout = () => {
