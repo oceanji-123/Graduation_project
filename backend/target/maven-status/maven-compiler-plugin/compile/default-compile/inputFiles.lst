@@ -16,9 +16,12 @@ d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\ExamQues
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\package-info.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\StudyPlanService.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\common\Result.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\UserKnowledgeRecordMapper.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\StudyRecordController.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\QingyanEducationApplication.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\StudyTaskMapper.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\KnowledgePointController.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\UserKnowledgeRecord.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\config\DatabaseInitConfig.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\config\MyMetaObjectHandler.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\UserController.java
@@ -29,7 +32,9 @@ d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\impl\St
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\ExamQuestionController.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\dto\AuditPlanDTO.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\dto\LoginDTO.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\UserKnowledgeRecordService.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\ExamQuestionMapper.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\impl\UserKnowledgeRecordServiceImpl.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\StudyPlanController.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\StudyTask.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\dto\RegisterDTO.java

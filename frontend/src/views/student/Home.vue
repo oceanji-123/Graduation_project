@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <div class="home-container">
     <div class="header">
       <span class="title">学生首页</span>
       <div class="user-info">
         <span>欢迎, {{ username }}</span>
-        <el-button type="text" @click="handleLogout">退出登录</el-button>
+        <el-button link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
     <div class="content">
@@ -14,6 +14,7 @@
         </template>
         <el-button type="primary" @click="goToQuestion">在线做题</el-button>
         <el-button type="primary" @click="goToAiChat" style="margin-left: 16px;">AI辅助学习</el-button>
+        <el-button type="primary" @click="goToStudyRecord" style="margin-left: 16px;">学情追踪</el-button>
         <el-button type="primary" @click="goToPlanApply" style="margin-left: 16px;">申请学习计划</el-button>
         <el-button type="primary" @click="goToPlanMy" style="margin-left: 16px;">我的学习计划</el-button>
       </el-card>
@@ -39,6 +40,10 @@ const goToQuestion = () => {
 
 const goToAiChat = () => {
   router.push('/student/ai-chat')
+}
+
+const goToStudyRecord = () => {
+  router.push('/student/study-record')
 }
 
 const goToPlanApply = () => {

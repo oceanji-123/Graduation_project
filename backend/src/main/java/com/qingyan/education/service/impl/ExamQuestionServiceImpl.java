@@ -3,9 +3,11 @@ package com.qingyan.education.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.qingyan.education.common.UserContext;
 import com.qingyan.education.entity.ExamQuestion;
 import com.qingyan.education.mapper.ExamQuestionMapper;
 import com.qingyan.education.service.ExamQuestionService;
+import com.qingyan.education.service.UserKnowledgeRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +19,9 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
 
     @Autowired
     private ExamQuestionMapper examQuestionMapper;
+
+    @Autowired
+    private UserKnowledgeRecordService userKnowledgeRecordService;
 
     @Override
     public boolean addQuestion(ExamQuestion examQuestion) {
@@ -86,6 +91,13 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
         }
 
         boolean isCorrect = examQuestion.getAnswer().equals(userAnswer);
+
+        // 记录学情数据
+        String userIdStr = UserContext.getUserId();
+        if (userIdStr != null && examQuestion.getKnowledgeId() != null) {
+            userKnowledgeRecordService.updateStudyRecord(Long.valueOf(userIdStr), examQuestion.getKnowledgeId(), isCorrect);
+        }
+
         result.put("success", true);
         result.put("isCorrect", isCorrect);
         result.put("correctAnswer", examQuestion.getAnswer());

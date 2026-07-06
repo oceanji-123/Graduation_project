@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <div class="home-container">
     <div class="header">
       <span class="title">老师首页</span>
       <div class="user-info">
         <span>欢迎, {{ username }}</span>
-        <el-button type="text" @click="handleLogout">退出登录</el-button>
+        <el-button link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
     <div class="content">
