@@ -51,8 +51,8 @@
         <p class="result-text">{{ isCorrect ? '回答正确！' : '回答错误！' }}</p>
         <div class="result-detail">
           <p><span class="label">你的答案：</span>{{ selectedAnswer }}</p>
-          <p><span class="label">正确答案：</span>{{ currentQuestion?.answer }}</p>
-          <p><span class="label">解析：</span>{{ currentQuestion?.analysis }}</p>
+          <p><span class="label">正确答案：</span>{{ correctAnswerText }}</p>
+          <p><span class="label">解析：</span>{{ analysisText }}</p>
         </div>
       </div>
       <template #footer>
@@ -130,6 +130,9 @@ const loadData = async () => {
   }
 }
 
+const correctAnswerText = ref('')
+const analysisText = ref('')
+
 const handleSubmit = async () => {
   if (!selectedAnswer.value) {
     ElMessage.warning('请选择答案')
@@ -144,6 +147,8 @@ const handleSubmit = async () => {
     console.log('提交结果:', res)
     const resultData = res.data || res
     isCorrect.value = resultData.isCorrect || resultData.correct || false
+    correctAnswerText.value = resultData.correctAnswer || currentQuestion.value?.answer || ''
+    analysisText.value = resultData.analysis || currentQuestion.value?.analysis || '暂无解析'
     submitted.value = true
     resultVisible.value = true
   } catch (err) {
