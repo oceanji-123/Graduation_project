@@ -1,13 +1,13 @@
 <template>
   <div class="knowledge-container">
-    <div class="header">
+    <div class="apple-header">
       <span class="title">知识点管理</span>
       <div>
         <el-button link @click="goBack">返回首页</el-button>
         <el-button type="primary" @click="openAddDialog">新增知识点</el-button>
       </div>
     </div>
-    <div class="content">
+    <div class="apple-content">
       <el-table :data="tableData" border>
         <el-table-column prop="subject" label="科目" width="100" />
         <el-table-column prop="chapter" label="章节" width="120" />
@@ -206,26 +206,7 @@ const handleDelete = async (row) => {
 <style scoped>
 .knowledge-container {
   min-height: 100vh;
-  background: #f5f5f5;
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 24px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.content {
-  padding: 24px;
+  background: var(--apple-bg);
 }
 
 .pagination {

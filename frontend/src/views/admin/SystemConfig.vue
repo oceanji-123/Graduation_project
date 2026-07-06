@@ -1,10 +1,10 @@
 <template>
   <div class="admin-container">
-    <div class="header">
+    <div class="apple-header">
       <span class="title">系统配置</span>
       <el-button link @click="goBack">返回首页</el-button>
     </div>
-    <div class="content">
+    <div class="apple-content">
       <el-card>
         <template #header>
           <div class="card-header">
@@ -143,10 +143,7 @@ const goBack = () => router.push('/admin/home')
 </script>
 
 <style scoped>
-.admin-container { min-height: 100vh; background: #f5f5f5; }
-.header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-.title { font-size: 20px; font-weight: bold; color: #303133; }
-.content { padding: 24px; }
+.admin-container { min-height: 100vh; background: var(--apple-bg); }
 .card-header { display: flex; justify-content: space-between; align-items: center; }
 .preset-card { cursor: pointer; transition: transform 0.2s; }
 .preset-card:hover { transform: translateY(-2px); }

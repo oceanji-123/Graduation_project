@@ -1,6 +1,6 @@
 <template>
   <div class="question-container">
-    <div class="header">
+    <div class="apple-header">
       <span class="title">在线做题</span>
       <div class="header-right">
         <span class="progress">第 {{ currentIndex + 1 }} / {{ questionList.length }} 题</span>
@@ -9,7 +9,7 @@
         <el-button link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
-    <div class="content" v-if="currentQuestion">
+    <div class="apple-content" v-if="currentQuestion">
       <el-card>
         <template #header>
           <div class="question-header">
@@ -39,7 +39,7 @@
         </div>
       </el-card>
     </div>
-    <div class="content" v-else>
+    <div class="apple-content" v-else>
       <el-empty description="暂无题目" />
     </div>
 
@@ -178,36 +178,9 @@ const handleNext = () => {
   background: #f5f5f5;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 24px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-}
-
 .progress {
   color: #909399;
   font-size: 14px;
-}
-
-.content {
-  padding: 24px;
-  max-width: 800px;
-  margin: 0 auto;
 }
 
 .question-header {

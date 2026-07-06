@@ -1,21 +1,30 @@
-﻿<template>
+<template>
   <div class="home-container">
-    <div class="header">
+    <div class="apple-header">
       <span class="title">老师首页</span>
       <div class="user-info">
         <span>欢迎, {{ username }}</span>
         <el-button link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
-    <div class="content">
-      <el-card>
-        <template #header>
-          <span>老师功能区</span>
-        </template>
-        <el-button type="primary" @click="goToQuestion">题库管理</el-button>
-        <el-button type="primary" @click="goToKnowledge" style="margin-left: 16px;">知识点管理</el-button>
-        <el-button type="primary" @click="goToPlanAudit" style="margin-left: 16px;">计划审核</el-button>
-      </el-card>
+    <div class="apple-content">
+      <div class="menu-grid">
+        <div class="apple-menu-card apple-animate-fade apple-delay-1" @click="goToQuestion">
+          <div class="menu-icon">&#128218;</div>
+          <div class="menu-title">题库管理</div>
+          <div class="menu-desc">管理各类题目，包括选择题与判断题的增删改查</div>
+        </div>
+        <div class="apple-menu-card apple-animate-fade apple-delay-2" @click="goToKnowledge">
+          <div class="menu-icon">&#128161;</div>
+          <div class="menu-title">知识点管理</div>
+          <div class="menu-desc">维护学科知识点体系，设置难度与审核状态</div>
+        </div>
+        <div class="apple-menu-card apple-animate-fade apple-delay-3" @click="goToPlanAudit">
+          <div class="menu-icon">&#9989;</div>
+          <div class="menu-title">计划审核</div>
+          <div class="menu-desc">审核学生的学习计划申请，审批通过与驳回</div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -63,31 +72,14 @@ const handleLogout = () => {
 <style scoped>
 .home-container {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--apple-bg);
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 24px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.content {
-  padding: 24px;
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 </style>

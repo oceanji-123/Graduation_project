@@ -1,29 +1,92 @@
-﻿<template>
+<template>
   <div class="home-container">
-    <div class="header">
+    <div class="apple-header">
       <span class="title">学生首页</span>
       <div class="user-info">
         <span>欢迎, {{ username }}</span>
         <el-button link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
-    <div class="content">
-      <el-card>
-        <template #header>
-          <span>学生功能区</span>
-        </template>
-        <el-button type="primary" @click="goToQuestion">在线做题</el-button>
-        <el-button type="primary" @click="goToMockExam" style="margin-left: 16px;">模拟考试</el-button>
-        <el-button type="primary" @click="goToAiChat" style="margin-left: 16px;">AI辅助学习</el-button>
-        <el-button type="primary" @click="goToStudyRecord" style="margin-left: 16px;">学情追踪</el-button>
-        <el-button type="primary" @click="goToWrongQuestion" style="margin-left: 16px;">我的错题集</el-button>
-        <el-button type="primary" @click="goToPlanApply" style="margin-left: 16px;">申请学习计划</el-button>
-        <el-button type="primary" @click="goToPlanMy" style="margin-left: 16px;">我的学习计划</el-button>
-        <el-button type="primary" @click="goToRealQuestion" style="margin-left: 16px;">历年真题</el-button>
-        <el-button type="primary" @click="goToVideoCourse" style="margin-left: 16px;">视频课程</el-button>
-        <el-button type="primary" @click="goToProductCenter" style="margin-left: 16px;">商品中心</el-button>
-        <el-button type="primary" @click="goToMyOrder" style="margin-left: 16px;">我的订单</el-button>
-      </el-card>
+    <div class="apple-content">
+      <el-row :gutter="24">
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-1">
+          <el-card class="apple-menu-card" @click="goToQuestion">
+            <div class="menu-icon">✏️</div>
+            <div class="menu-title">在线做题</div>
+            <div class="menu-desc">海量题库在线练习</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-2">
+          <el-card class="apple-menu-card" @click="goToMockExam">
+            <div class="menu-icon">📝</div>
+            <div class="menu-title">模拟考试</div>
+            <div class="menu-desc">真实考试环境模拟</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-3">
+          <el-card class="apple-menu-card" @click="goToAiChat">
+            <div class="menu-icon">🤖</div>
+            <div class="menu-title">AI辅助学习</div>
+            <div class="menu-desc">智能AI答疑解惑</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-4">
+          <el-card class="apple-menu-card" @click="goToStudyRecord">
+            <div class="menu-icon">📊</div>
+            <div class="menu-title">学情追踪</div>
+            <div class="menu-desc">学习数据可视化分析</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-5">
+          <el-card class="apple-menu-card" @click="goToWrongQuestion">
+            <div class="menu-icon">📖</div>
+            <div class="menu-title">我的错题集</div>
+            <div class="menu-desc">错题回顾针对性提升</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-6">
+          <el-card class="apple-menu-card" @click="goToPlanApply">
+            <div class="menu-icon">🎯</div>
+            <div class="menu-title">申请学习计划</div>
+            <div class="menu-desc">定制专属学习方案</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-1">
+          <el-card class="apple-menu-card" @click="goToPlanMy">
+            <div class="menu-icon">📅</div>
+            <div class="menu-title">我的学习计划</div>
+            <div class="menu-desc">查看已发布计划</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-2">
+          <el-card class="apple-menu-card" @click="goToRealQuestion">
+            <div class="menu-icon">📜</div>
+            <div class="menu-title">历年真题</div>
+            <div class="menu-desc">历年考试真题练习</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-3">
+          <el-card class="apple-menu-card" @click="goToVideoCourse">
+            <div class="menu-icon">🎬</div>
+            <div class="menu-title">视频课程</div>
+            <div class="menu-desc">精选视频课程学习</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-4">
+          <el-card class="apple-menu-card" @click="goToProductCenter">
+            <div class="menu-icon">🛒</div>
+            <div class="menu-title">商品中心</div>
+            <div class="menu-desc">学习资源购买中心</div>
+          </el-card>
+        </el-col>
+        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-5">
+          <el-card class="apple-menu-card" @click="goToMyOrder">
+            <div class="menu-icon">📦</div>
+            <div class="menu-title">我的订单</div>
+            <div class="menu-desc">查看已购订单</div>
+          </el-card>
+        </el-col>
+      </el-row>
     </div>
   </div>
 </template>
@@ -97,31 +160,10 @@ const handleLogout = () => {
 <style scoped>
 .home-container {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--apple-bg);
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 24px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.content {
-  padding: 24px;
+.apple-menu-card {
+  margin-bottom: 24px;
 }
 </style>

@@ -1,10 +1,10 @@
 <template>
   <div class="admin-container">
-    <div class="header">
+    <div class="apple-header">
       <span class="title">知识库管理</span>
       <el-button link @click="goBack">返回首页</el-button>
     </div>
-    <div class="content">
+    <div class="apple-content">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="知识点管理" name="knowledge">
           <el-table :data="knowledgeData" border>
@@ -159,9 +159,6 @@ const goBack = () => router.push('/admin/home')
 </script>
 
 <style scoped>
-.admin-container { min-height: 100vh; background: #f5f5f5; }
-.header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-.title { font-size: 20px; font-weight: bold; color: #303133; }
-.content { padding: 24px; }
+.admin-container { min-height: 100vh; background: var(--apple-bg); }
 .pagination { display: flex; justify-content: flex-end; margin-top: 16px; }
 </style>

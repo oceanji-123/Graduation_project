@@ -1,13 +1,13 @@
 <template>
   <div class="question-container">
-    <div class="header">
+    <div class="apple-header">
       <span class="title">题库管理</span>
       <div>
         <el-button link @click="goBack">返回首页</el-button>
         <el-button type="primary" @click="openAddDialog">新增题目</el-button>
       </div>
     </div>
-    <div class="content">
+    <div class="apple-content">
       <el-table :data="tableData" border>
         <el-table-column prop="subject" label="科目" />
         <el-table-column prop="title" label="题干" show-overflow-tooltip />
@@ -292,26 +292,7 @@ const handleDelete = async (row) => {
 <style scoped>
 .question-container {
   min-height: 100vh;
-  background: #f5f5f5;
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 24px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.content {
-  padding: 24px;
+  background: var(--apple-bg);
 }
 
 .pagination {
