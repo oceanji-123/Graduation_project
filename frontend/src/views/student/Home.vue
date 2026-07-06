@@ -1,151 +1,237 @@
 <template>
   <div class="home-container">
     <div class="apple-header">
-      <span class="title">学生首页</span>
+      <span class="title">考研英语助手</span>
       <div class="user-info">
         <span>欢迎, {{ username }}</span>
         <el-button link @click="handleLogout">退出登录</el-button>
       </div>
     </div>
+
     <div class="apple-content">
-      <el-row :gutter="24">
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-1">
-          <el-card class="apple-menu-card" @click="goToQuestion">
-            <div class="menu-icon">✏️</div>
-            <div class="menu-title">在线做题</div>
-            <div class="menu-desc">海量题库在线练习</div>
-          </el-card>
+      <!-- 欢迎横幅 -->
+      <div class="welcome-banner apple-animate-fade">
+        <div class="welcome-text">
+          <h1>你好，{{ username || '同学' }} 👋</h1>
+          <p>今天是 {{ today }}，距离考研还有 <span class="highlight">{{ daysToExam }} 天</span></p>
+        </div>
+        <div class="welcome-orb">📚</div>
+      </div>
+
+      <!-- 学习计划卡片（如果有） -->
+      <div v-if="latestPlan" class="plan-section apple-animate-slide apple-delay-1">
+        <el-card class="plan-card">
+          <div class="plan-header">
+            <div class="plan-title">
+              <el-tag type="success" effect="dark" size="small">进行中</el-tag>
+              <span class="plan-name">{{ latestPlan.subject }} 学习计划</span>
+            </div>
+            <div class="plan-days">
+              已坚持 <span class="days-num">{{ studyDays }}</span> 天
+            </div>
+          </div>
+          <div class="plan-content">{{ latestPlan.content }}</div>
+          <div class="plan-progress">
+            <div class="progress-label">
+              <span>学习进度</span>
+              <span class="progress-value">{{ planProgress }}%</span>
+            </div>
+            <el-progress
+              :percentage="planProgress"
+              :stroke-width="10"
+              :show-text="false"
+              color="linear-gradient(90deg, #007AFF, #5856D6)"
+            />
+          </div>
+          <div class="plan-actions">
+            <el-button type="primary" @click="goToQuestion">继续做题</el-button>
+            <el-button @click="goToPlanMy">查看详情</el-button>
+          </div>
+        </el-card>
+      </div>
+
+      <!-- 无计划时的引导 -->
+      <div v-else class="plan-empty apple-animate-slide apple-delay-1">
+        <el-card class="plan-card empty">
+          <div class="empty-icon">🎯</div>
+          <div class="empty-title">还没有学习计划</div>
+          <div class="empty-desc">制定一个专属学习计划，让考研英语复习更有条理</div>
+          <el-button type="primary" @click="goToPlanApply">立即制定计划</el-button>
+        </el-card>
+      </div>
+
+      <!-- 学习数据统计 -->
+      <el-row :gutter="16" class="stats-row apple-animate-slide apple-delay-2">
+        <el-col :span="6" :xs="12">
+          <div class="stat-item">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #007AFF, #5856D6);">✏️</div>
+            <div class="stat-info">
+              <div class="stat-number">{{ overview.totalQuestions || 0 }}</div>
+              <div class="stat-label">总做题数</div>
+            </div>
+          </div>
         </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-2">
-          <el-card class="apple-menu-card" @click="goToMockExam">
-            <div class="menu-icon">📝</div>
-            <div class="menu-title">模拟考试</div>
-            <div class="menu-desc">真实考试环境模拟</div>
-          </el-card>
+        <el-col :span="6" :xs="12">
+          <div class="stat-item">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #34C759, #30B350);">✅</div>
+            <div class="stat-info">
+              <div class="stat-number">{{ overview.accuracy || 0 }}%</div>
+              <div class="stat-label">正确率</div>
+            </div>
+          </div>
         </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-3">
-          <el-card class="apple-menu-card" @click="goToAiChat">
-            <div class="menu-icon">🤖</div>
-            <div class="menu-title">AI辅助学习</div>
-            <div class="menu-desc">智能AI答疑解惑</div>
-          </el-card>
+        <el-col :span="6" :xs="12">
+          <div class="stat-item">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #FF9500, #E58300);">📖</div>
+            <div class="stat-info">
+              <div class="stat-number">{{ overview.knowledgeCount || 0 }}</div>
+              <div class="stat-label">知识点</div>
+            </div>
+          </div>
         </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-4">
-          <el-card class="apple-menu-card" @click="goToStudyRecord">
-            <div class="menu-icon">📊</div>
-            <div class="menu-title">学情追踪</div>
-            <div class="menu-desc">学习数据可视化分析</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-5">
-          <el-card class="apple-menu-card" @click="goToWrongQuestion">
-            <div class="menu-icon">📖</div>
-            <div class="menu-title">我的错题集</div>
-            <div class="menu-desc">错题回顾针对性提升</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-6">
-          <el-card class="apple-menu-card" @click="goToPlanApply">
-            <div class="menu-icon">🎯</div>
-            <div class="menu-title">申请学习计划</div>
-            <div class="menu-desc">定制专属学习方案</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-1">
-          <el-card class="apple-menu-card" @click="goToPlanMy">
-            <div class="menu-icon">📅</div>
-            <div class="menu-title">我的学习计划</div>
-            <div class="menu-desc">查看已发布计划</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-2">
-          <el-card class="apple-menu-card" @click="goToRealQuestion">
-            <div class="menu-icon">📜</div>
-            <div class="menu-title">历年真题</div>
-            <div class="menu-desc">历年考试真题练习</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-3">
-          <el-card class="apple-menu-card" @click="goToVideoCourse">
-            <div class="menu-icon">🎬</div>
-            <div class="menu-title">视频课程</div>
-            <div class="menu-desc">精选视频课程学习</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-4">
-          <el-card class="apple-menu-card" @click="goToProductCenter">
-            <div class="menu-icon">🛒</div>
-            <div class="menu-title">商品中心</div>
-            <div class="menu-desc">学习资源购买中心</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8" :md="8" :sm="12" :xs="24" class="apple-animate-fade apple-delay-5">
-          <el-card class="apple-menu-card" @click="goToMyOrder">
-            <div class="menu-icon">📦</div>
-            <div class="menu-title">我的订单</div>
-            <div class="menu-desc">查看已购订单</div>
-          </el-card>
+        <el-col :span="6" :xs="12">
+          <div class="stat-item">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #FF3B30, #E02D24);">⚠️</div>
+            <div class="stat-info">
+              <div class="stat-number">{{ overview.weakCount || 0 }}</div>
+              <div class="stat-label">薄弱点</div>
+            </div>
+          </div>
         </el-col>
       </el-row>
+
+      <!-- 快捷入口 -->
+      <div class="quick-section apple-animate-slide apple-delay-3">
+        <div class="section-title">快捷学习</div>
+        <el-row :gutter="16">
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToQuestion">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #007AFF, #5856D6);">✏️</div>
+              <div class="quick-text">
+                <div class="quick-name">在线做题</div>
+                <div class="quick-desc">刷题巩固知识点</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToAiChat">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #AF52DE, #8B5CF6);">🤖</div>
+              <div class="quick-text">
+                <div class="quick-name">AI 答疑</div>
+                <div class="quick-desc">智能解答英语难题</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToWrongQuestion">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #FF3B30, #E02D24);">📖</div>
+              <div class="quick-text">
+                <div class="quick-name">错题集</div>
+                <div class="quick-desc">针对性复习错题</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToMockExam">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #FF9500, #E58300);">📝</div>
+              <div class="quick-text">
+                <div class="quick-name">模拟考试</div>
+                <div class="quick-desc">模拟真实考场环境</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToRealQuestion">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #34C759, #30B350);">📜</div>
+              <div class="quick-text">
+                <div class="quick-name">历年真题</div>
+                <div class="quick-desc">历年考研英语真题</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToStudyRecord">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #5AC8FA, #0EA5E9);">📊</div>
+              <div class="quick-text">
+                <div class="quick-name">学情追踪</div>
+                <div class="quick-desc">查看学习数据</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+        </el-row>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { ArrowRight } from '@element-plus/icons-vue'
+import request from '@/api'
 
 const router = useRouter()
 const username = ref('')
+const today = ref('')
+const daysToExam = ref(0)
+const latestPlan = ref(null)
+const overview = ref({})
+const studyDays = ref(12)
 
 onMounted(() => {
   username.value = localStorage.getItem('username') || ''
+  today.value = new Date().toLocaleDateString('zh-CN', {
+    year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+  })
+  // 计算距离考研天数（假设12月第三个周末）
+  const now = new Date()
+  const year = now.getMonth() >= 11 ? now.getFullYear() + 1 : now.getFullYear()
+  const examDate = new Date(year, 11, 21) // 12月21日
+  daysToExam.value = Math.ceil((examDate - now) / (1000 * 60 * 60 * 24))
+
+  loadPlan()
+  loadOverview()
 })
 
-const goToQuestion = () => {
-  router.push('/student/question')
+const planProgress = computed(() => {
+  return Math.min(Math.round((overview.value.totalQuestions || 0) / 100 * 100), 100)
+})
+
+const loadPlan = async () => {
+  try {
+    const data = await request.get('/plan/my')
+    if (data && data.length > 0) {
+      latestPlan.value = data[0]
+    }
+  } catch (err) {
+    // 静默失败
+  }
 }
 
-const goToMockExam = () => {
-  router.push('/student/mock-exam')
+const loadOverview = async () => {
+  try {
+    const res = await request.get('/study-record/overview')
+    overview.value = res.data || res || {}
+  } catch (err) {
+    // 静默失败
+  }
 }
 
-const goToAiChat = () => {
-  router.push('/student/ai-chat')
-}
-
-const goToStudyRecord = () => {
-  router.push('/student/study-record')
-}
-
-const goToWrongQuestion = () => {
-  router.push('/student/wrong-question')
-}
-
-const goToPlanApply = () => {
-  router.push('/student/plan-apply')
-}
-
-const goToPlanMy = () => {
-  router.push('/student/plan-my')
-}
-
-const goToRealQuestion = () => {
-  router.push('/student/real-question')
-}
-
-const goToVideoCourse = () => {
-  router.push('/student/video-course')
-}
-
-const goToProductCenter = () => {
-  router.push('/student/product-center')
-}
-
-const goToMyOrder = () => {
-  router.push('/student/my-order')
-}
+const goToQuestion = () => router.push('/student/question')
+const goToAiChat = () => router.push('/student/ai-chat')
+const goToWrongQuestion = () => router.push('/student/wrong-question')
+const goToMockExam = () => router.push('/student/mock-exam')
+const goToRealQuestion = () => router.push('/student/real-question')
+const goToStudyRecord = () => router.push('/student/study-record')
+const goToPlanMy = () => router.push('/student/plan-my')
+const goToPlanApply = () => router.push('/student/plan-apply')
 
 const handleLogout = () => {
   localStorage.removeItem('token')
@@ -163,7 +249,254 @@ const handleLogout = () => {
   background: var(--apple-bg);
 }
 
-.apple-menu-card {
+.welcome-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 36px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 20px;
   margin-bottom: 24px;
+  color: white;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+.welcome-text h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.welcome-text p {
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.welcome-text .highlight {
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.welcome-orb {
+  font-size: 64px;
+  opacity: 0.8;
+}
+
+.plan-section {
+  margin-bottom: 24px;
+}
+
+.plan-card {
+  border-radius: 20px !important;
+}
+
+.plan-card :deep(.el-card__body) {
+  padding: 28px;
+}
+
+.plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.plan-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.plan-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1D1D1F;
+}
+
+.plan-days {
+  font-size: 14px;
+  color: #86868B;
+}
+
+.days-num {
+  font-size: 24px;
+  font-weight: 700;
+  color: #007AFF;
+}
+
+.plan-content {
+  font-size: 14px;
+  color: #86868B;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background: #F5F5F7;
+  border-radius: 12px;
+}
+
+.plan-progress {
+  margin-bottom: 20px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #86868B;
+}
+
+.progress-value {
+  font-weight: 600;
+  color: #007AFF;
+}
+
+.plan-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.plan-empty {
+  margin-bottom: 24px;
+}
+
+.plan-empty :deep(.el-card__body) {
+  padding: 40px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1D1D1F;
+  margin-bottom: 8px;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: #86868B;
+  margin-bottom: 20px;
+}
+
+.stats-row {
+  margin-bottom: 24px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-item:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.stat-number {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1D1D1F;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #86868B;
+  margin-top: 2px;
+}
+
+.quick-section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1D1D1F;
+  margin-bottom: 16px;
+  padding-left: 4px;
+}
+
+.quick-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid transparent;
+}
+
+.quick-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transform: translateY(-3px);
+  border-color: rgba(0, 122, 255, 0.1);
+}
+
+.quick-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.quick-text {
+  flex: 1;
+}
+
+.quick-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1D1D1F;
+  margin-bottom: 2px;
+}
+
+.quick-desc {
+  font-size: 12px;
+  color: #86868B;
+}
+
+.quick-arrow {
+  color: #C7C7CC;
+  font-size: 16px;
+  transition: all 0.3s;
+}
+
+.quick-card:hover .quick-arrow {
+  color: #007AFF;
+  transform: translateX(4px);
 }
 </style>

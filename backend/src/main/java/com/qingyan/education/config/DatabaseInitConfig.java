@@ -100,7 +100,7 @@ public class DatabaseInitConfig implements CommandLineRunner {
             if (studentRs.getInt(1) == 0) {
                 String studentPw = BCrypt.hashpw("student123");
                 stmt.execute("INSERT INTO sys_user (username, password, real_name, role, status, base_level, target_exam) VALUES " +
-                    "('student', '" + studentPw + "', '测试学生', 0, 1, '中等', '英语四级')");
+                    "('student', '" + studentPw + "', '测试学生', 0, 1, '中等', '考研英语')");
                 System.out.println("默认学生账号创建成功: student / student123");
             }
 

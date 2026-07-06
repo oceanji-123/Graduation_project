@@ -16,8 +16,7 @@
           <el-form label-width="100px">
             <el-form-item label="科目">
               <el-select v-model="config.subject" placeholder="选择科目（留空则全部）" clearable>
-                <el-option label="英语四级" value="英语四级" />
-                <el-option label="英语六级" value="英语六级" />
+                <el-option label="考研英语" value="考研英语" />
               </el-select>
             </el-form-item>
             <el-form-item label="题目数量">

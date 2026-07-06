@@ -40,7 +40,7 @@ public class AiChatService {
             String knowledgeContext = buildKnowledgeContext(userMessage);
 
             // 2. 构建system prompt，约束AI基于知识库回答
-            String systemPrompt = "你是一位专业的四六级英语辅导老师。你的回答必须严格基于以下知识库内容，如果知识库中没有相关信息，请明确告知学生：\"我暂时没有找到对应的知识点，建议你先学习相关章节的内容。\"\n\n知识库内容：\n" + knowledgeContext;
+            String systemPrompt = "你是一位专业的考研英语辅导老师。你的回答必须严格基于以下知识库内容，如果知识库中没有相关信息，请明确告知学生：\"我暂时没有找到对应的知识点，建议你先学习相关章节的内容。\"\n\n知识库内容：\n" + knowledgeContext;
 
             // 3. 构建请求体（OpenAI兼容格式）
             Map<String, Object> requestBody = new HashMap<>();

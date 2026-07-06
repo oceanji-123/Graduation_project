@@ -9,7 +9,7 @@
       <div class="brand">
         <div class="brand-icon">Q</div>
         <h1 class="brand-title">清言教育</h1>
-        <p class="brand-subtitle">AI 四六级辅助学习系统</p>
+        <p class="brand-subtitle">AI 考研英语辅助学习系统</p>
       </div>
 
       <el-form ref="formRef" :model="form" :rules="rules" class="login-form">

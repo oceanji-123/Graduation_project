@@ -23,7 +23,7 @@
           </el-table-column>
         </el-table>
         <div class="back-btn">
-          <el-button @click="goBack">返回首页</el-button>
+          <el-button link type="primary" @click="goBack">返回首页</el-button>
         </div>
       </el-card>
     </div>

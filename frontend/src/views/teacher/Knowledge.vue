@@ -48,7 +48,7 @@
     <el-dialog :title="isEdit ? '编辑知识点' : '新增知识点'" v-model="dialogVisible" width="600px">
       <el-form :model="form" label-width="90px">
         <el-form-item label="科目">
-          <el-input v-model="form.subject" placeholder="如：英语四级" />
+          <el-input v-model="form.subject" placeholder="如：考研英语" />
         </el-form-item>
         <el-form-item label="章节">
           <el-input v-model="form.chapter" placeholder="如：阅读理解" />
