@@ -131,3 +131,15 @@ CREATE TABLE IF NOT EXISTS edu_order (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     pay_time DATETIME COMMENT '支付时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单表';
+
+-- 11. 用户错题表
+CREATE TABLE IF NOT EXISTS user_wrong_question (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '学生ID（sys_user.id）',
+    question_id BIGINT NOT NULL COMMENT '题目ID（exam_question.id）',
+    user_answer VARCHAR(10) COMMENT '学生提交的答案',
+    correct_answer VARCHAR(10) NOT NULL COMMENT '正确答案',
+    is_reviewed TINYINT NOT NULL DEFAULT 0 COMMENT '是否已复习：0否/1是',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    UNIQUE KEY idx_user_question (user_id, question_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户错题表';

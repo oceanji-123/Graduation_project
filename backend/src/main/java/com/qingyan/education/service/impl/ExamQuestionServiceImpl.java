@@ -8,6 +8,7 @@ import com.qingyan.education.entity.ExamQuestion;
 import com.qingyan.education.mapper.ExamQuestionMapper;
 import com.qingyan.education.service.ExamQuestionService;
 import com.qingyan.education.service.UserKnowledgeRecordService;
+import com.qingyan.education.service.UserWrongQuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,9 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
 
     @Autowired
     private UserKnowledgeRecordService userKnowledgeRecordService;
+
+    @Autowired
+    private UserWrongQuestionService userWrongQuestionService;
 
     @Override
     public boolean addQuestion(ExamQuestion examQuestion) {
@@ -94,8 +98,16 @@ public class ExamQuestionServiceImpl implements ExamQuestionService {
 
         // 记录学情数据
         String userIdStr = UserContext.getUserId();
-        if (userIdStr != null && examQuestion.getKnowledgeId() != null) {
-            userKnowledgeRecordService.updateStudyRecord(Long.valueOf(userIdStr), examQuestion.getKnowledgeId(), isCorrect);
+        Long userId = null;
+        if (userIdStr != null) {
+            userId = Long.valueOf(userIdStr);
+            if (examQuestion.getKnowledgeId() != null) {
+                userKnowledgeRecordService.updateStudyRecord(userId, examQuestion.getKnowledgeId(), isCorrect);
+            }
+            // 记录错题
+            if (!isCorrect) {
+                userWrongQuestionService.recordWrongQuestion(userId, questionId, userAnswer, examQuestion.getAnswer());
+            }
         }
 
         result.put("success", true);

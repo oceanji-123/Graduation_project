@@ -1,6 +1,7 @@
 com\qingyan\education\mapper\ExamQuestionMapper.class
 com\qingyan\education\controller\AdminController.class
 com\qingyan\education\mapper\UserKnowledgeRecordMapper.class
+com\qingyan\education\controller\WrongQuestionController.class
 com\qingyan\education\service\impl\ExamQuestionServiceImpl.class
 com\qingyan\education\service\KnowledgePointService.class
 com\qingyan\education\entity\KnowledgePoint.class
@@ -9,6 +10,7 @@ com\qingyan\education\config\MybatisPlusConfig.class
 com\qingyan\education\config\DatabaseInitConfig.class
 com\qingyan\education\dto\LoginDTO.class
 com\qingyan\education\dto\RegisterDTO.class
+com\qingyan\education\mapper\UserWrongQuestionMapper.class
 com\qingyan\education\mapper\SysUserMapper.class
 com\qingyan\education\entity\SysUser.class
 com\qingyan\education\entity\package-info.class
@@ -26,7 +28,9 @@ com\qingyan\education\controller\package-info.class
 com\qingyan\education\service\UserKnowledgeRecordService.class
 com\qingyan\education\entity\UserKnowledgeRecord.class
 com\qingyan\education\common\Result.class
+com\qingyan\education\entity\UserWrongQuestion.class
 com\qingyan\education\QingyanEducationApplication.class
+com\qingyan\education\service\UserWrongQuestionService.class
 com\qingyan\education\config\JwtInterceptor.class
 com\qingyan\education\service\AiChatService.class
 com\qingyan\education\config\MyMetaObjectHandler.class
@@ -38,3 +42,4 @@ com\qingyan\education\mapper\KnowledgePointMapper.class
 com\qingyan\education\mapper\package-info.class
 com\qingyan\education\controller\UserController.class
 com\qingyan\education\common\UserContext.class
+com\qingyan\education\service\impl\UserWrongQuestionServiceImpl.class

@@ -14,7 +14,7 @@ spring:
 
 # 千问API配置 - 拿到API Key后替换下面的占位符
 qwen:
-  api-key: sk-your-api-key-here
+  api-key: sk-ws-H.EMMDIHR.ysXs.MEQCIFNQzphUdF5E0ZtSaPgTXcq9Wn_jE9V-0VVHVHJgzJcnAiAfWjS279pN0GHlJrVICfToixi7CJ_vSp6fK8tJPN-TjQ
   model: qwen-turbo
   base-url: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
 

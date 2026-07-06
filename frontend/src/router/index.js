@@ -47,6 +47,12 @@ const routes = [
     meta: { role: '0' }
   },
   {
+    path: '/student/wrong-question',
+    name: 'StudentWrongQuestion',
+    component: () => import('../views/student/WrongQuestion.vue'),
+    meta: { role: '0' }
+  },
+  {
     path: '/teacher/home',
     name: 'TeacherHome',
     component: () => import('../views/teacher/Home.vue'),

@@ -15,6 +15,7 @@
         <el-button type="primary" @click="goToQuestion">在线做题</el-button>
         <el-button type="primary" @click="goToAiChat" style="margin-left: 16px;">AI辅助学习</el-button>
         <el-button type="primary" @click="goToStudyRecord" style="margin-left: 16px;">学情追踪</el-button>
+        <el-button type="primary" @click="goToWrongQuestion" style="margin-left: 16px;">我的错题集</el-button>
         <el-button type="primary" @click="goToPlanApply" style="margin-left: 16px;">申请学习计划</el-button>
         <el-button type="primary" @click="goToPlanMy" style="margin-left: 16px;">我的学习计划</el-button>
       </el-card>
@@ -44,6 +45,10 @@ const goToAiChat = () => {
 
 const goToStudyRecord = () => {
   router.push('/student/study-record')
+}
+
+const goToWrongQuestion = () => {
+  router.push('/student/wrong-question')
 }
 
 const goToPlanApply = () => {
