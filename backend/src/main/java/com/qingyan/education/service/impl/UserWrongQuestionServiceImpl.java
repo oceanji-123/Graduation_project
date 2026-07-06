@@ -8,6 +8,8 @@ import com.qingyan.education.service.UserWrongQuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
+
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +44,7 @@ public class UserWrongQuestionServiceImpl implements UserWrongQuestionService {
             record.setUserAnswer(userAnswer);
             record.setCorrectAnswer(correctAnswer);
             record.setIsReviewed(0);
+            record.setCreateTime(new Date());
             userWrongQuestionMapper.insert(record);
         }
     }

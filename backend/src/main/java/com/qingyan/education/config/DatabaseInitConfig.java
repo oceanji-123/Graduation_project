@@ -135,6 +135,16 @@ public class DatabaseInitConfig implements CommandLineRunner {
                 stmt.execute("ALTER TABLE study_plan ADD COLUMN total_days INT COMMENT '总天数'");
             }
 
+            // 检查并扩展 user_wrong_question 表字段
+            ResultSet wrongColumns = metaData.getColumns(null, null, "user_wrong_question", "%");
+            Set<String> wrongExistingColumns = new HashSet<>();
+            while (wrongColumns.next()) {
+                wrongExistingColumns.add(wrongColumns.getString("COLUMN_NAME"));
+            }
+            if (!wrongExistingColumns.contains("update_time")) {
+                stmt.execute("ALTER TABLE user_wrong_question ADD COLUMN update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'");
+            }
+
             // 初始化默认系统配置
             stmt.execute("INSERT IGNORE INTO sys_config (config_key, config_value, description) VALUES " +
                 "('system.name', '清言教育', '系统名称')," +

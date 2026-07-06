@@ -26,8 +26,8 @@ mybatis-plus:
     db-config:
       id-type: auto
       table-underline: true
-      insert-strategy: ignored
-      field-strategy: ignored
+      insert-strategy: not_null
+      field-strategy: not_null
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     map-underscore-to-camel-case: true
