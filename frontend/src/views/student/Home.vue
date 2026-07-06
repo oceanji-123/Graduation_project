@@ -242,8 +242,8 @@ const planProgress = computed(() => {
 const loadPlan = async () => {
   try {
     const data = await request.get('/plan/my')
-    if (data && data.length > 0) {
-      latestPlan.value = data[0]
+    if (data && data.list && data.list.length > 0) {
+      latestPlan.value = data.list[0]
     }
   } catch (err) {
     // 静默失败
