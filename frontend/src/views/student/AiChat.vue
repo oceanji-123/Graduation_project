@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="ai-chat-container">
     <div class="header">
       <span class="title">AI辅助学习</span>
@@ -17,7 +17,6 @@
             placeholder="搜索知识点"
             size="small"
             clearable
-            prefix-icon="Search"
           />
         </div>
         <div class="knowledge-list">
@@ -54,11 +53,6 @@
             <div class="avatar">{{ msg.role === 'user' ? '我' : 'AI' }}</div>
             <div class="bubble">
               <div class="text">{{ msg.content }}</div>
-              <div v-if="msg.refKnowledge" class="ref-box">
-                <div class="ref-title">引用知识点</div>
-                <div class="ref-name">{{ msg.refKnowledge.pointName }}</div>
-                <div class="ref-content">{{ msg.refKnowledge.content }}</div>
-              </div>
             </div>
           </div>
           <div v-if="loading" class="message ai">
@@ -94,7 +88,7 @@ const username = ref('')
 const messages = ref([
   {
     role: 'ai',
-    content: '你好！我是你的AI学习助手。我可以基于教师审核通过的知识点库为你解答四六级相关问题。你可以直接提问，或从左侧选择知识点查看。'
+    content: '你好！我是你的AI学习助手。我会基于教师审核通过的知识点库来回答你的问题，确保内容准确可靠。你可以直接提问，或从左侧选择知识点查看。'
   }
 ])
 const inputMessage = ref('')
@@ -122,7 +116,6 @@ const loadKnowledgeList = async () => {
       params: { pageNum: 1, pageSize: 100 }
     })
     knowledgeList.value = res.data?.list || res.list || []
-    // 默认展开所有科目
     const subjects = [...new Set(knowledgeList.value.map(k => k.subject))]
     activeSubjects.value = subjects
   } catch (err) {
@@ -152,19 +145,10 @@ const groupedKnowledge = computed(() => {
 })
 
 const selectKnowledge = (item) => {
-  messages.value.push({
-    role: 'user',
-    content: `请帮我讲解一下知识点：${item.pointName}`
-  })
+  const question = `请帮我讲解一下知识点：${item.pointName}`
+  messages.value.push({ role: 'user', content: question })
   scrollToBottom()
-  setTimeout(() => {
-    messages.value.push({
-      role: 'ai',
-      content: `关于「${item.pointName}」的详细讲解：`,
-      refKnowledge: item
-    })
-    scrollToBottom()
-  }, 600)
+  callAiApi(question)
 }
 
 const sendMessage = async () => {
@@ -173,54 +157,24 @@ const sendMessage = async () => {
 
   messages.value.push({ role: 'user', content: text })
   inputMessage.value = ''
-  loading.value = true
   scrollToBottom()
-
-  // 模拟AI思考，基于关键词匹配知识点
-  setTimeout(() => {
-    const reply = generateAIReply(text)
-    messages.value.push(reply)
-    loading.value = false
-    scrollToBottom()
-  }, 1200)
+  await callAiApi(text)
 }
 
-const generateAIReply = (text) => {
-  const lowerText = text.toLowerCase()
-
-  // 尝试匹配知识点
-  const matched = knowledgeList.value.find(k =>
-    lowerText.includes(k.pointName.toLowerCase()) ||
-    k.pointName.toLowerCase().includes(lowerText.replace(/[？?]/g, '').trim())
-  )
-
-  if (matched) {
-    return {
+const callAiApi = async (message) => {
+  loading.value = true
+  try {
+    const res = await request.post('/ai/chat', { message })
+    const reply = res.data?.reply || res.reply || '抱歉，暂时无法回答。'
+    messages.value.push({ role: 'ai', content: reply })
+  } catch (err) {
+    messages.value.push({
       role: 'ai',
-      content: `我找到了与「${matched.pointName}」相关的知识点，为你整理如下：`,
-      refKnowledge: matched
-    }
-  }
-
-  // 关键词模糊匹配
-  const keywords = ['阅读', '听力', '写作', '翻译', '语法', '词汇', '完形', '作文']
-  const matchedKeyword = keywords.find(k => lowerText.includes(k))
-
-  if (matchedKeyword) {
-    const related = knowledgeList.value.filter(k =>
-      k.pointName.includes(matchedKeyword) || k.chapter.includes(matchedKeyword)
-    )
-    if (related.length > 0) {
-      return {
-        role: 'ai',
-        content: `我为你找到了 ${related.length} 个与「${matchedKeyword}」相关的知识点，推荐你先学习以下内容：\n\n${related.slice(0, 3).map((k, i) => `${i + 1}. ${k.pointName}（${k.chapter}）`).join('\n')}\n\n你可以在左侧知识点列表中点击查看详细内容。`
-      }
-    }
-  }
-
-  return {
-    role: 'ai',
-    content: '抱歉，我暂时没有找到与你问题直接对应的知识点。建议你：\n1. 尝试用更具体的关键词提问\n2. 从左侧知识点列表中浏览相关内容\n3. 前往「在线做题」模块进行实战练习\n\n我的回答基于教师审核过的知识库，确保内容准确可靠。'
+      content: err?.response?.data?.msg || 'AI服务暂时不可用，请稍后重试。'
+    })
+  } finally {
+    loading.value = false
+    scrollToBottom()
   }
 }
 
@@ -388,32 +342,6 @@ const handleLogout = () => {
 .message.user .bubble {
   background: #409eff;
   color: #fff;
-}
-
-.ref-box {
-  margin-top: 12px;
-  padding: 12px;
-  background: #fff;
-  border-radius: 8px;
-  border-left: 4px solid #67c23a;
-}
-
-.ref-title {
-  font-size: 12px;
-  color: #67c23a;
-  margin-bottom: 8px;
-}
-
-.ref-name {
-  font-weight: bold;
-  color: #303133;
-  margin-bottom: 8px;
-}
-
-.ref-content {
-  color: #606266;
-  font-size: 13px;
-  line-height: 1.8;
 }
 
 .typing {

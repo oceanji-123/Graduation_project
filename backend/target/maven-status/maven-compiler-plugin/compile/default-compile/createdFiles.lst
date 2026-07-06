@@ -27,7 +27,9 @@ com\qingyan\education\entity\UserKnowledgeRecord.class
 com\qingyan\education\common\Result.class
 com\qingyan\education\QingyanEducationApplication.class
 com\qingyan\education\config\JwtInterceptor.class
+com\qingyan\education\service\AiChatService.class
 com\qingyan\education\config\MyMetaObjectHandler.class
+com\qingyan\education\controller\AiChatController.class
 com\qingyan\education\controller\KnowledgePointController.class
 com\qingyan\education\service\impl\KnowledgePointServiceImpl.class
 com\qingyan\education\service\SysUserService.class

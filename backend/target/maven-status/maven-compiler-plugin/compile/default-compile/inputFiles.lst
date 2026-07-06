@@ -1,6 +1,7 @@
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\package-info.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\ExamQuestionService.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\SysUser.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\AiChatService.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\StudyPlanMapper.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\package-info.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\KnowledgePointMapper.java
@@ -20,6 +21,7 @@ d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\UserKnow
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\StudyRecordController.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\QingyanEducationApplication.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\StudyTaskMapper.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\AiChatController.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\KnowledgePointController.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\UserKnowledgeRecord.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\config\DatabaseInitConfig.java
