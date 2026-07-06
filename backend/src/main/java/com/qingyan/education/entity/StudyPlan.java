@@ -37,4 +37,28 @@ public class StudyPlan {
 
     @TableField("audit_time")
     private java.util.Date auditTime;
+
+    @TableField("current_level")
+    private String currentLevel;
+
+    @TableField("target_score")
+    private Integer targetScore;
+
+    @TableField("daily_hours")
+    private Integer dailyHours;
+
+    @TableField("weak_points")
+    private String weakPoints;
+
+    @TableField("plan_items")
+    private String planItems;
+
+    @TableField("start_date")
+    private String startDate;
+
+    @TableField("end_date")
+    private String endDate;
+
+    @TableField("total_days")
+    private Integer totalDays;
 }

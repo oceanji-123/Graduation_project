@@ -26,8 +26,77 @@ public class AiChatService {
     @Autowired
     private KnowledgePointService knowledgePointService;
 
+    @Autowired
+    private StudyPlanService studyPlanService;
+
     private final RestTemplate restTemplate = new RestTemplate();
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public String generateStudyPlan(String subject, String currentLevel, Integer targetScore,
+                                     Integer dailyHours, String weakPoints, Integer totalDays) {
+        if (apiKey == null || apiKey.contains("your-api-key")) {
+            return null;
+        }
+
+        try {
+            String knowledgeContext = buildKnowledgeContext("考研英语" + subject + "学习计划");
+
+            String prompt = "你是一位专业的考研英语辅导老师。请根据以下学生信息，生成一份详细的考研英语学习计划。\n\n" +
+                "学生信息：\n" +
+                "- 科目：" + subject + "\n" +
+                "- 当前水平：" + currentLevel + "\n" +
+                "- 目标分数：" + targetScore + "\n" +
+                "- 每日学习时长：" + dailyHours + "小时\n" +
+                "- 薄弱环节：" + (weakPoints != null ? weakPoints : "未填写") + "\n" +
+                "- 备考总天数：" + totalDays + "天\n\n" +
+                "要求：\n" +
+                "1. 计划要具体到每天的学习任务\n" +
+                "2. 包含词汇、阅读、写作、翻译、完型等各模块的分配\n" +
+                "3. 针对薄弱环节重点安排\n" +
+                "4. 计划要有阶段性目标（基础期、强化期、冲刺期）\n" +
+                "5. 每天的任务要量化（如：背单词50个、做阅读2篇等）\n\n" +
+                "请按以下JSON格式返回（只返回JSON，不要其他说明文字）：\n" +
+                "{\n" +
+                "  \"overview\": \"计划总述\",\n" +
+                "  \"phases\": [\n" +
+                "    {\"name\": \"阶段名称\", \"days\": 天数, \"focus\": \"重点内容\", \"goal\": \"阶段目标\"}\n" +
+                "  ],\n" +
+                "  \"dailyTasks\": [\n" +
+                "    {\"day\": 1, \"date\": \"MM-dd\", \"tasks\": [\"任务1\", \"任务2\"], \"focus\": \"当日重点\", \"estimatedMinutes\": 120}\n" +
+                "  ]\n" +
+                "}\n\n" +
+                "注意：dailyTasks 只需返回前7天的详细任务作为示例，后面用省略号表示即可。";
+
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("model", model);
+            requestBody.put("messages", Arrays.asList(
+                Map.of("role", "system", "content", "你是一位专业的考研英语辅导老师。请严格按JSON格式返回学习计划。"),
+                Map.of("role", "user", "content", prompt)
+            ));
+            requestBody.put("temperature", 0.5);
+            requestBody.put("max_tokens", 2000);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(baseUrl, entity, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode choices = root.path("choices");
+                if (choices.isArray() && choices.size() > 0) {
+                    return choices.get(0).path("message").path("content").asText(null);
+                }
+            }
+            return null;
+        } catch (Exception e) {
+            System.out.println("AI生成学习计划失败: " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
+    }
 
     public String chat(String userMessage, Long userId) {
         // 如果API Key还是占位符，返回提示
@@ -39,8 +108,13 @@ public class AiChatService {
             // 1. 从知识库中匹配相关知识点作为上下文
             String knowledgeContext = buildKnowledgeContext(userMessage);
 
-            // 2. 构建system prompt，约束AI基于知识库回答
-            String systemPrompt = "你是一位专业的考研英语辅导老师。你的回答必须严格基于以下知识库内容，如果知识库中没有相关信息，请明确告知学生：\"我暂时没有找到对应的知识点，建议你先学习相关章节的内容。\"\n\n知识库内容：\n" + knowledgeContext;
+            // 2. 获取学生的学习计划上下文
+            String planContext = buildPlanContext(userId);
+
+            // 3. 构建system prompt，约束AI基于知识库回答
+            String systemPrompt = "你是一位专业的考研英语辅导老师。你的回答必须严格基于以下知识库内容，如果知识库中没有相关信息，请明确告知学生：\"我暂时没有找到对应的知识点，建议你先学习相关章节的内容。\"\n\n" +
+                planContext +
+                "\n知识库内容：\n" + knowledgeContext;
 
             // 3. 构建请求体（OpenAI兼容格式）
             Map<String, Object> requestBody = new HashMap<>();
@@ -131,6 +205,30 @@ public class AiChatService {
             }
         }
         return false;
+    }
+
+    private String buildPlanContext(Long userId) {
+        try {
+            if (userId == null || studyPlanService == null) {
+                return "";
+            }
+            com.qingyan.education.entity.StudyPlan plan = studyPlanService.getMyLatestPlan(userId);
+            if (plan == null) {
+                return "";
+            }
+            StringBuilder ctx = new StringBuilder();
+            ctx.append("【学生学习计划上下文】\n");
+            ctx.append("- 科目：").append(plan.getSubject()).append("\n");
+            ctx.append("- 当前水平：").append(plan.getCurrentLevel() != null ? plan.getCurrentLevel() : "未知").append("\n");
+            ctx.append("- 目标分数：").append(plan.getTargetScore() != null ? plan.getTargetScore() : "未知").append("\n");
+            ctx.append("- 每日学习时长：").append(plan.getDailyHours() != null ? plan.getDailyHours() : "未知").append("小时\n");
+            ctx.append("- 薄弱环节：").append(plan.getWeakPoints() != null ? plan.getWeakPoints() : "无").append("\n");
+            ctx.append("- 计划总述：").append(plan.getContent() != null ? plan.getContent().replace("\n", " ") : "").append("\n");
+            ctx.append("\n在回答学生问题时，请结合他的学习计划和薄弱环节给出个性化建议。\n");
+            return ctx.toString();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private List<String> extractKeywords(String text) {

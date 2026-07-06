@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="plan-audit-container">
     <div class="apple-header">
       <span class="title">计划审核</span>
@@ -13,12 +13,26 @@
           <span>待审核计划</span>
         </template>
         <el-table :data="planList" border style="width: 100%">
-          <el-table-column prop="subject" label="科目" />
-          <el-table-column prop="content" label="计划内容" />
-          <el-table-column prop="applyTime" label="申请时间" />
-          <el-table-column label="操作">
+          <el-table-column prop="subject" label="科目" width="100" />
+          <el-table-column prop="currentLevel" label="当前水平" width="90" />
+          <el-table-column prop="targetScore" label="目标分数" width="90">
             <template #default="scope">
-              <el-button type="primary" size="small" @click="handleAudit(scope.row)">审核通过</el-button>
+              {{ scope.row.targetScore }} 分
+            </template>
+          </el-table-column>
+          <el-table-column prop="dailyHours" label="每日时长" width="90">
+            <template #default="scope">
+              {{ scope.row.dailyHours }} 小时
+            </template>
+          </el-table-column>
+          <el-table-column prop="totalDays" label="备考天数" width="90" />
+          <el-table-column prop="weakPoints" label="薄弱环节" show-overflow-tooltip />
+          <el-table-column prop="content" label="计划内容" show-overflow-tooltip min-width="200" />
+          <el-table-column prop="createTime" label="申请时间" width="160" />
+          <el-table-column label="操作" width="180" fixed="right">
+            <template #default="scope">
+              <el-button type="primary" size="small" @click="viewDetail(scope.row)">查看详情</el-button>
+              <el-button type="success" size="small" @click="handleAudit(scope.row)">审核通过</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -26,6 +40,45 @@
           <el-button link type="primary" @click="goBack">返回首页</el-button>
         </div>
       </el-card>
+
+      <!-- 计划详情弹窗 -->
+      <el-dialog v-model="detailVisible" title="计划详情" width="700px">
+        <div v-if="selectedPlan" class="plan-detail">
+          <div class="detail-header">
+            <div class="detail-title">{{ selectedPlan.subject }} 学习计划</div>
+            <div class="detail-meta">
+              <el-tag>当前水平：{{ selectedPlan.currentLevel || '-' }}</el-tag>
+              <el-tag type="success">目标：{{ selectedPlan.targetScore || '-' }} 分</el-tag>
+              <el-tag type="warning">每日 {{ selectedPlan.dailyHours || '-' }} 小时</el-tag>
+              <el-tag type="info">{{ selectedPlan.totalDays || '-' }} 天</el-tag>
+            </div>
+          </div>
+
+          <div v-if="selectedPlan.weakPoints" class="detail-weak">
+            <div class="detail-label">薄弱环节</div>
+            <div class="detail-value">{{ selectedPlan.weakPoints }}</div>
+          </div>
+
+          <div class="detail-content">
+            <div class="detail-label">计划总述</div>
+            <div class="detail-value pre-line">{{ selectedPlan.content }}</div>
+          </div>
+
+          <div v-if="selectedPlan.planItems" class="detail-phases">
+            <div class="detail-label">阶段安排</div>
+            <div v-for="(phase, idx) in parsedPhases(selectedPlan.planItems)" :key="idx" class="phase-card">
+              <div class="phase-title">{{ phase.name }}（{{ phase.days }}天）</div>
+              <div class="phase-info">重点：{{ phase.focus }}</div>
+              <div class="phase-info">目标：{{ phase.goal }}</div>
+            </div>
+          </div>
+        </div>
+        <template #footer>
+          <el-button @click="detailVisible = false">关闭</el-button>
+          <el-button type="success" @click="handleAudit(selectedPlan); detailVisible = false">审核通过</el-button>
+          <el-button type="danger" @click="handleReject(selectedPlan); detailVisible = false">驳回</el-button>
+        </template>
+      </el-dialog>
     </div>
   </div>
 </template>
@@ -33,12 +86,14 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '../../api'
 
 const router = useRouter()
 const username = ref('')
 const planList = ref([])
+const detailVisible = ref(false)
+const selectedPlan = ref(null)
 
 onMounted(() => {
   const role = localStorage.getItem('role')
@@ -54,11 +109,26 @@ onMounted(() => {
 const fetchPlanList = async () => {
   try {
     const data = await request.get('/plan/audit/list', {
-      params: { pageNum: 1, pageSize: 10 }
+      params: { pageNum: 1, pageSize: 50 }
     })
-    planList.value = data || []
+    planList.value = (data && data.list) || []
   } catch (error) {
     ElMessage.error(error.message || '获取待审核计划失败')
+  }
+}
+
+const viewDetail = (row) => {
+  selectedPlan.value = row
+  detailVisible.value = true
+}
+
+const parsedPhases = (planItems) => {
+  try {
+    const cleaned = planItems.trim()
+    const obj = JSON.parse(cleaned)
+    return obj.phases || []
+  } catch (e) {
+    return []
   }
 }
 
@@ -71,6 +141,26 @@ const handleAudit = async (row) => {
     fetchPlanList()
   } catch (error) {
     ElMessage.error(error.message || '审核失败')
+  }
+}
+
+const handleReject = async (row) => {
+  try {
+    const { value } = await ElMessageBox.prompt('请输入驳回原因', '驳回计划', {
+      confirmButtonText: '确认驳回',
+      cancelButtonText: '取消',
+      inputPattern: /.+/, 
+      inputErrorMessage: '请输入驳回原因'
+    })
+    await request.put(`/plan/audit/${row.id}`, null, {
+      params: { status: 0, auditRemark: value }
+    })
+    ElMessage.success('已驳回')
+    fetchPlanList()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '驳回失败')
+    }
   }
 }
 
@@ -97,5 +187,82 @@ const handleLogout = () => {
 .back-btn {
   margin-top: 16px;
   text-align: right;
+}
+
+.plan-detail {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.detail-header {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.detail-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1D1D1F;
+  margin-bottom: 12px;
+}
+
+.detail-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1D1D1F;
+  margin-bottom: 8px;
+}
+
+.detail-value {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+
+.pre-line {
+  white-space: pre-line;
+  padding: 12px 16px;
+  background: #F5F5F7;
+  border-radius: 12px;
+}
+
+.detail-weak {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #FFF5F5;
+  border-radius: 12px;
+  border-left: 3px solid #FF3B30;
+}
+
+.detail-phases {
+  margin-bottom: 12px;
+}
+
+.phase-card {
+  padding: 12px 16px;
+  background: #F5F5F7;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.phase-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1D1D1F;
+  margin-bottom: 6px;
+}
+
+.phase-info {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.6;
 }
 </style>

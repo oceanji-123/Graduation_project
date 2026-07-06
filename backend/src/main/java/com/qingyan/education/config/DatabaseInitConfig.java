@@ -104,6 +104,37 @@ public class DatabaseInitConfig implements CommandLineRunner {
                 System.out.println("默认学生账号创建成功: student / student123");
             }
 
+            // 检查并扩展 study_plan 表字段
+            ResultSet planColumns = metaData.getColumns(null, null, "study_plan", "%");
+            Set<String> planExistingColumns = new HashSet<>();
+            while (planColumns.next()) {
+                planExistingColumns.add(planColumns.getString("COLUMN_NAME"));
+            }
+            if (!planExistingColumns.contains("current_level")) {
+                stmt.execute("ALTER TABLE study_plan ADD COLUMN current_level VARCHAR(20) COMMENT '当前水平'");
+            }
+            if (!planExistingColumns.contains("target_score")) {
+                stmt.execute("ALTER TABLE study_plan ADD COLUMN target_score INT COMMENT '目标分数'");
+            }
+            if (!planExistingColumns.contains("daily_hours")) {
+                stmt.execute("ALTER TABLE study_plan ADD COLUMN daily_hours INT COMMENT '每日学习时长'");
+            }
+            if (!planExistingColumns.contains("weak_points")) {
+                stmt.execute("ALTER TABLE study_plan ADD COLUMN weak_points TEXT COMMENT '薄弱环节'");
+            }
+            if (!planExistingColumns.contains("plan_items")) {
+                stmt.execute("ALTER TABLE study_plan ADD COLUMN plan_items TEXT COMMENT '计划明细JSON'");
+            }
+            if (!planExistingColumns.contains("start_date")) {
+                stmt.execute("ALTER TABLE study_plan ADD COLUMN start_date VARCHAR(20) COMMENT '开始日期'");
+            }
+            if (!planExistingColumns.contains("end_date")) {
+                stmt.execute("ALTER TABLE study_plan ADD COLUMN end_date VARCHAR(20) COMMENT '结束日期'");
+            }
+            if (!planExistingColumns.contains("total_days")) {
+                stmt.execute("ALTER TABLE study_plan ADD COLUMN total_days INT COMMENT '总天数'");
+            }
+
             // 初始化默认系统配置
             stmt.execute("INSERT IGNORE INTO sys_config (config_key, config_value, description) VALUES " +
                 "('system.name', '清言教育', '系统名称')," +

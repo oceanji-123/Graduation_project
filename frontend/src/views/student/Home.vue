@@ -60,6 +60,38 @@
         </el-card>
       </div>
 
+      <!-- 今日任务 -->
+      <div v-if="todayTask.hasPlan" class="today-task-section apple-animate-slide apple-delay-2">
+        <el-card class="today-task-card">
+          <template #header>
+            <div class="today-header">
+              <span class="today-title">📋 今日任务（第 {{ todayTask.todayDay }} / {{ todayTask.totalDays }} 天）</span>
+              <el-button link type="primary" @click="goToPlanMy">查看全部</el-button>
+            </div>
+          </template>
+
+          <div v-if="todayTask.todayTasks && todayTask.todayTasks.length > 0">
+            <div v-for="(task, idx) in todayTask.todayTasks" :key="idx" class="task-block">
+              <div class="task-focus">
+                <el-tag type="primary" size="small">{{ task.focus }}</el-tag>
+                <span class="task-time">约 {{ task.estimatedMinutes }} 分钟</span>
+              </div>
+              <div class="task-list">
+                <div v-for="(t, tIdx) in task.tasks" :key="tIdx" class="task-item">
+                  <el-checkbox v-model="taskChecks[tIdx]">
+                    <span :class="{ 'task-done': taskChecks[tIdx] }">{{ t }}</span>
+                  </el-checkbox>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="task-empty">
+            <p>今日暂无具体任务安排，建议前往「在线做题」进行练习</p>
+            <el-button type="primary" @click="goToQuestion">去做题</el-button>
+          </div>
+        </el-card>
+      </div>
+
       <!-- 学习数据统计 -->
       <el-row :gutter="16" class="stats-row apple-animate-slide apple-delay-2">
         <el-col :span="6" :xs="12">
@@ -184,6 +216,8 @@ const daysToExam = ref(0)
 const latestPlan = ref(null)
 const overview = ref({})
 const studyDays = ref(12)
+const todayTask = ref({ hasPlan: false })
+const taskChecks = ref([])
 
 onMounted(() => {
   username.value = localStorage.getItem('username') || ''
@@ -198,6 +232,7 @@ onMounted(() => {
 
   loadPlan()
   loadOverview()
+  loadTodayTask()
 })
 
 const planProgress = computed(() => {
@@ -219,6 +254,20 @@ const loadOverview = async () => {
   try {
     const res = await request.get('/study-record/overview')
     overview.value = res.data || res || {}
+  } catch (err) {
+    // 静默失败
+  }
+}
+
+const loadTodayTask = async () => {
+  try {
+    const res = await request.get('/plan/today-task')
+    const data = res.data || res || {}
+    todayTask.value = data
+    if (data.todayTasks && data.todayTasks.length > 0) {
+      const tasks = data.todayTasks[0].tasks || []
+      taskChecks.value = new Array(tasks.length).fill(false)
+    }
   } catch (err) {
     // 静默失败
   }
@@ -382,6 +431,73 @@ const handleLogout = () => {
   font-size: 14px;
   color: #86868B;
   margin-bottom: 20px;
+}
+
+.today-task-section {
+  margin-bottom: 24px;
+}
+
+.today-task-card {
+  border-radius: 20px !important;
+}
+
+.today-task-card :deep(.el-card__header) {
+  padding: 16px 24px;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.today-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.today-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1D1D1F;
+}
+
+.task-block {
+  margin-bottom: 16px;
+}
+
+.task-focus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.task-time {
+  font-size: 13px;
+  color: #86868B;
+}
+
+.task-list {
+  padding-left: 8px;
+}
+
+.task-item {
+  padding: 6px 0;
+  font-size: 14px;
+  color: #1D1D1F;
+}
+
+.task-done {
+  text-decoration: line-through;
+  color: #86868B;
+}
+
+.task-empty {
+  text-align: center;
+  padding: 24px;
+}
+
+.task-empty p {
+  font-size: 14px;
+  color: #86868B;
+  margin-bottom: 16px;
 }
 
 .stats-row {

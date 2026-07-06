@@ -21,7 +21,13 @@ public class StudyPlanController {
     private StudyPlanService studyPlanService;
 
     @PostMapping("/apply")
-    public Result<Map<String, Object>> applyPlan(@RequestParam String subject) {
+    public Result<Map<String, Object>> applyPlan(
+            @RequestParam String subject,
+            @RequestParam String currentLevel,
+            @RequestParam Integer targetScore,
+            @RequestParam Integer dailyHours,
+            @RequestParam(required = false) String weakPoints,
+            @RequestParam Integer totalDays) {
         Integer role = UserContext.getRole();
         if (role == null || role != 0) {
             return Result.error(403, "无权限访问，仅学生可提交计划申请");
@@ -32,10 +38,11 @@ public class StudyPlanController {
             return Result.error(401, "用户未登录");
         }
 
-        boolean success = studyPlanService.applyPlan(subject, Long.parseLong(userId));
+        boolean success = studyPlanService.applyPlan(subject, Long.parseLong(userId),
+                currentLevel, targetScore, dailyHours, weakPoints, totalDays);
         if (success) {
             Map<String, Object> result = new HashMap<>();
-            result.put("message", "计划申请提交成功，等待老师审核");
+            result.put("message", "计划申请已提交，AI正在生成学习计划，请等待老师审核");
             return Result.success(result);
         } else {
             return Result.error("计划申请提交失败");
@@ -58,6 +65,22 @@ public class StudyPlanController {
         Map<String, Object> result = new HashMap<>();
         result.put("list", plans);
         return Result.success(result);
+    }
+
+    @GetMapping("/today-task")
+    public Result<Map<String, Object>> getTodayTask() {
+        Integer role = UserContext.getRole();
+        if (role == null || role != 0) {
+            return Result.error(403, "无权限访问，仅学生可查看");
+        }
+
+        String userId = UserContext.getUserId();
+        if (userId == null) {
+            return Result.error(401, "用户未登录");
+        }
+
+        Map<String, Object> task = studyPlanService.getTodayTask(Long.parseLong(userId));
+        return Result.success(task);
     }
 
     @GetMapping("/audit/list")
