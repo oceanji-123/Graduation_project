@@ -15,6 +15,9 @@
           </el-button>
         </el-form-item>
       </el-form>
+      <div class="login-link">
+        <el-button link @click="goToRegister">还没有账号？去注册</el-button>
+      </div>
       <div class="demo-accounts">
         <el-divider>测试账号</el-divider>
         <div class="account-tags">
@@ -55,6 +58,8 @@ const fillAccount = (u, p) => {
   form.username = u
   form.password = p
 }
+
+const goToRegister = () => router.push('/register')
 
 const handleLogin = async () => {
   await formRef.value.validate()
@@ -123,5 +128,10 @@ const handleLogin = async () => {
 
 .account-tag {
   cursor: pointer;
+}
+
+.login-link {
+  text-align: center;
+  margin-bottom: 8px;
 }
 </style>
