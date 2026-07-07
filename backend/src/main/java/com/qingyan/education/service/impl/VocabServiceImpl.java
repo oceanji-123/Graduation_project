@@ -71,19 +71,22 @@ public class VocabServiceImpl implements VocabService {
             int addedCount = 0;
             for (JsonNode node : arrayNode) {
                 VocabWord word = new VocabWord();
-                word.setWord(getTextSafely(node, "word"));
-                word.setPhonetic(getTextSafely(node, "phonetic"));
-                word.setMeaningCn(getTextSafely(node, "meaningCn"));
-                word.setFrequency(getTextSafely(node, "frequency"));
+                word.setWord(getTextWithAliases(node, "word", "单词", "Word"));
+                word.setPhonetic(getTextWithAliases(node, "phonetic", "音标", "Phonetic"));
+                word.setMeaningCn(getTextWithAliases(node, "meaningCn", "meaning", "释义", "中文释义", "翻译", "Meaning"));
+                word.setFrequency(getTextWithAliases(node, "frequency", "词频", "Frequency"));
                 word.setDifficulty(difficulty);
-                word.setRootAffix(getTextSafely(node, "rootAffix"));
-                word.setExampleSentence(getTextSafely(node, "exampleSentence"));
-                word.setExampleCn(getTextSafely(node, "exampleCn"));
-                word.setSynonyms(getTextSafely(node, "synonyms"));
-                word.setCollocation(getTextSafely(node, "collocation"));
+                word.setRootAffix(getTextWithAliases(node, "rootAffix", "root", "词根", "词根词缀", "RootAffix"));
+                word.setExampleSentence(getTextWithAliases(node, "exampleSentence", "example", "例句", "Example", "ExampleSentence"));
+                word.setExampleCn(getTextWithAliases(node, "exampleCn", "example_cn", "例句翻译", "例句中文", "ExampleCn"));
+                word.setSynonyms(getTextWithAliases(node, "synonyms", "近义词", "Synonyms"));
+                word.setCollocation(getTextWithAliases(node, "collocation", "搭配", "常用搭配", "Collocation"));
                 word.setCreateTime(new Date());
-                vocabWordMapper.insert(word);
-                addedCount++;
+                // 跳过单词为空的记录
+                if (word.getWord() != null && !word.getWord().trim().isEmpty()) {
+                    vocabWordMapper.insert(word);
+                    addedCount++;
+                }
             }
 
             // 查询该难度下的总词汇数
@@ -185,5 +188,18 @@ public class VocabServiceImpl implements VocabService {
     private String getTextSafely(JsonNode node, String field) {
         JsonNode child = node.path(field);
         return child.isTextual() ? child.asText() : null;
+    }
+
+    /**
+     * 兼容多种可能的字段名，从JSON节点中提取文本值
+     */
+    private String getTextWithAliases(JsonNode node, String... aliases) {
+        for (String alias : aliases) {
+            JsonNode child = node.path(alias);
+            if (!child.isMissingNode() && child.isTextual() && !child.asText().trim().isEmpty()) {
+                return child.asText();
+            }
+        }
+        return null;
     }
 }
