@@ -455,4 +455,69 @@ public class AiChatService {
             return null;
         }
     }
+
+    /**
+     * AI生成考研英语阅读理解（文章+5道题）
+     * @param difficulty 1=简单, 2=中等, 3=困难
+     * @return JSON字符串 {passage, questions: [{title, optionA, optionB, optionC, optionD, answer, analysis}]}
+     */
+    public String generateReadingPassage(Integer difficulty) {
+        if (apiKey == null || apiKey.contains("your-api-key")) {
+            return null;
+        }
+        try {
+            String diffLabel = difficulty == 1 ? "简单" : (difficulty == 2 ? "中等" : "困难");
+
+            String prompt = "你是一位考研英语阅读理解命题专家。请生成一篇考研英语" + diffLabel + "难度的阅读理解文章和5道配套题目。\n\n" +
+                "要求：\n" +
+                "1. 文章长度约350-450词，内容可以是科技、社会、经济、教育、环境等考研常见话题\n" +
+                "2. 文章要包含考研英语常见的长难句、从句结构、非谓语动词等语法点\n" +
+                "3. 5道题的题型分配：\n" +
+                "   - 1道主旨题（main idea / best title）\n" +
+                "   - 2道细节题（specific detail / fact）\n" +
+                "   - 1道推理题（inference / implication）\n" +
+                "   - 1道词义猜测题（word meaning / phrase meaning）\n" +
+                "4. 每道题必须有明确且唯一的正确答案\n" +
+                "5. 干扰项要有迷惑性，但基于文章内容可以排除\n" +
+                "6. 题干和选项使用英文，解析用中文\n\n" +
+                "难度标准：\n" +
+                "- 简单：文章用词基础、句子结构简单、题目信息定位直接\n" +
+                "- 中等：文章有适量难词、包含复合句、题目需要简单推理\n" +
+                "- 困难：文章有大量学术词汇、包含复杂长难句、题目需要深层推理和综合判断\n\n" +
+                "请严格按以下JSON格式返回（只返回JSON，不要其他说明）：\n" +
+                "{\"passage\":\"文章内容（英文，350-450词）\",\"questions\":[{\"title\":\"题干英文\",\"optionA\":\"选项A\",\"optionB\":\"选项B\",\"optionC\":\"选项C\",\"optionD\":\"选项D\",\"answer\":\"A\",\"analysis\":\"中文解析\"}]}\n\n" +
+                "注意：answer只能是A/B/C/D中的一个";
+
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("model", model);
+            Map<String, String> sysMsg5 = new HashMap<>();
+            sysMsg5.put("role", "system");
+            sysMsg5.put("content", "你是考研英语阅读理解命题专家。严格按JSON格式返回文章和题目。确保每道题只有一个正确答案。");
+            Map<String, String> userMsg5 = new HashMap<>();
+            userMsg5.put("role", "user");
+            userMsg5.put("content", prompt);
+            requestBody.put("messages", Arrays.asList(sysMsg5, userMsg5));
+            requestBody.put("temperature", 0.5);
+            requestBody.put("max_tokens", 4000);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(baseUrl, entity, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode choices = root.path("choices");
+                if (choices.isArray() && choices.size() > 0) {
+                    return choices.get(0).path("message").path("content").asText(null);
+                }
+            }
+            return null;
+        } catch (Exception e) {
+            System.out.println("AI生成阅读理解失败: " + e.getMessage());
+            return null;
+        }
+    }
 }

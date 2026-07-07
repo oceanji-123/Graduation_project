@@ -206,6 +206,27 @@ public class DatabaseInitConfig implements CommandLineRunner {
                 System.out.println("daily_sentence 表创建成功");
             }
 
+            // 检查并创建 reading_passage 表
+            ResultSet rpTables = metaData.getTables(null, null, "reading_passage", null);
+            if (!rpTables.next()) {
+                stmt.execute("CREATE TABLE reading_passage (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT," +
+                    "passage_text TEXT NOT NULL COMMENT '文章内容'," +
+                    "source VARCHAR(100) COMMENT '来源'," +
+                    "difficulty TINYINT NOT NULL DEFAULT 2 COMMENT '难度'," +
+                    "create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='阅读理解文章表'");
+                System.out.println("reading_passage 表创建成功");
+            }
+
+            // 检查 exam_question 表是否有 passage_id 字段
+            try {
+                stmt.execute("ALTER TABLE exam_question ADD COLUMN passage_id BIGINT COMMENT '关联阅读理解文章ID'");
+                System.out.println("exam_question 表添加 passage_id 字段成功");
+            } catch (Exception e) {
+                // 字段已存在会报错，忽略
+            }
+
             System.out.println("数据库表结构更新完成，默认数据初始化完成");
         } catch (Exception e) {
             System.out.println("数据库表结构更新失败: " + e.getMessage());

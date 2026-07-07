@@ -60,6 +60,9 @@ public class ExamQuestion {
     @TableField("status")
     private Integer status;
 
+    @TableField("passage_id")
+    private Long passageId;
+
     @TableField(value = "create_time", fill = FieldFill.INSERT)
     private java.util.Date createTime;
 }

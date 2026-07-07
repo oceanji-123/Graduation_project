@@ -21,6 +21,7 @@ d:\qingyan-education\backend\src\main\java\com\qingyan\education\dto\AuditPlanDT
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\DailySentence.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\EduOrderService.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\dto\LoginDTO.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\ReadingPassageMapper.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\ExamRecordService.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\impl\DailySentenceServiceImpl.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\EduOrderMapper.java
@@ -42,6 +43,7 @@ d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\package-
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\ExamRecord.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\controller\ExamRecordController.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\service\AiChatService.java
+d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\ReadingPassage.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\DailySentenceMapper.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\mapper\KnowledgePointMapper.java
 d:\qingyan-education\backend\src\main\java\com\qingyan\education\entity\UserWrongQuestion.java

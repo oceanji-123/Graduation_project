@@ -246,6 +246,16 @@
               <el-icon class="quick-arrow"><ArrowRight /></el-icon>
             </div>
           </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToReading">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #0EA5E9, #0284C7);">📄</div>
+              <div class="quick-text">
+                <div class="quick-name">阅读理解</div>
+                <div class="quick-desc">AI生成阅读文章</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
         </el-row>
       </div>
     </div>
@@ -336,6 +346,7 @@ const goToVideoCourse = () => router.push('/student/video-course')
 const goToMyOrder = () => router.push('/student/my-order')
 const goToVocabBook = () => router.push('/student/vocab-book')
 const goToDailySentence = () => router.push('/student/daily-sentence')
+const goToReading = () => router.push('/student/reading')
 
 const handleLogout = () => {
   localStorage.removeItem('token')
