@@ -106,16 +106,16 @@
             <div class="flip-card-back">
               <div class="back-content">
                 <div class="back-meaning">
-                  <span class="label">释义：</span>{{ currentWord.meaning }}
+                  <span class="label">释义：</span>{{ currentWord.meaningCn || currentWord.meaning }}
                 </div>
-                <div class="back-root" v-if="currentWord.root_affix">
-                  <span class="label">词根词缀：</span>{{ currentWord.root_affix }}
+                <div class="back-root" v-if="currentWord.rootAffix || currentWord.root_affix">
+                  <span class="label">词根词缀：</span>{{ currentWord.rootAffix || currentWord.root_affix }}
                 </div>
-                <div class="back-example" v-if="currentWord.example">
-                  <span class="label">例句：</span>{{ currentWord.example }}
+                <div class="back-example" v-if="currentWord.exampleSentence || currentWord.example">
+                  <span class="label">例句：</span>{{ currentWord.exampleSentence || currentWord.example }}
                 </div>
-                <div class="back-example-cn" v-if="currentWord.example_cn">
-                  <span class="label">翻译：</span>{{ currentWord.example_cn }}
+                <div class="back-example-cn" v-if="currentWord.exampleCn || currentWord.example_cn">
+                  <span class="label">翻译：</span>{{ currentWord.exampleCn || currentWord.example_cn }}
                 </div>
                 <div class="back-synonyms" v-if="currentWord.synonyms">
                   <span class="label">近义词：</span>{{ currentWord.synonyms }}
