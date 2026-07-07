@@ -132,14 +132,28 @@ onMounted(() => {
   loadToday()
 })
 
+// 后端返回 DailySentence 对象，字段名是 sentenceEn/sentenceCn/grammarAnalysis/keyWords
+// 前端统一转成 english/chinese/grammar/keywords
+const normalizeSentence = (raw) => {
+  if (!raw) return null
+  const s = raw.sentence || raw
+  return {
+    english: s.sentenceEn || s.english || '',
+    chinese: s.sentenceCn || s.chinese || '',
+    grammar: s.grammarAnalysis || s.grammar || '',
+    keywords: s.keyWords ? s.keyWords.split(',').map(k => k.trim()).filter(k => k) : []
+  }
+}
+
 // 获取今日长难句
 const loadToday = async () => {
   try {
     loading.value = true
     const res = await request.get('/daily-sentence/today')
     const data = res.data || res
-    if (data && data.english) {
-      sentence.value = data
+    const normalized = normalizeSentence(data)
+    if (normalized && normalized.english) {
+      sentence.value = normalized
       showAnalysis.value = false
     }
   } catch (err) {
@@ -156,8 +170,9 @@ const handleGenerate = async () => {
     showAnalysis.value = false
     const res = await request.post('/daily-sentence/generate?difficulty=2')
     const data = res.data || res
-    if (data && data.english) {
-      sentence.value = data
+    const normalized = normalizeSentence(data)
+    if (normalized && normalized.english) {
+      sentence.value = normalized
       ElMessage.success('长难句已生成')
     } else {
       ElMessage.warning('生成结果异常，请重试')
