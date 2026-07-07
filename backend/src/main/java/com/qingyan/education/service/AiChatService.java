@@ -243,4 +243,150 @@ public class AiChatService {
         }
         return keywords;
     }
+
+    /**
+     * AI生成考研英语词汇
+     */
+    public String generateVocabWords(int difficulty, int count) {
+        if (apiKey == null || apiKey.contains("your-api-key")) {
+            return null;
+        }
+        try {
+            String diffLabel = difficulty == 1 ? "基础高频" : (difficulty == 2 ? "进阶核心" : "冲刺难词");
+            String prompt = "你是一位考研英语词汇专家。请生成" + count + "个考研英语" + diffLabel + "词汇。\n\n" +
+                "要求：\n" +
+                "1. 必须是考研英语大纲5500词范围内的词汇\n" +
+                "2. 每个单词必须包含：word(单词)、phonetic(音标)、meaningCn(中文释义)、frequency(高频/中频/低频)、rootAffix(词根词缀)、exampleSentence(英文例句)、exampleCn(例句中文翻译)、synonyms(近义词，用逗号分隔)、collocation(常用搭配)\n" +
+                "3. 释义要准确全面，涵盖考研常考义项\n" +
+                "4. 例句要体现考研英语的典型用法\n\n" +
+                "请严格按以下JSON数组格式返回（只返回JSON，不要其他说明）：\n" +
+                "[{\"word\":\"abandon\",\"phonetic\":\"/əˈbændən/\",\"meaningCn\":\"v. 放弃，抛弃\",\"frequency\":\"高频\",\"rootAffix\":\"a-+ban+don\",\"exampleSentence\":\"He abandoned his plan.\",\"exampleCn\":\"他放弃了计划。\",\"synonyms\":\"give up, desert, forsake\",\"collocation\":\"abandon oneself to\"}]";
+
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("model", model);
+            Map<String, String> sysMsg1 = new HashMap<>();
+            sysMsg1.put("role", "system");
+            sysMsg1.put("content", "你是考研英语词汇专家。严格按JSON数组格式返回词汇数据。");
+            Map<String, String> userMsg1 = new HashMap<>();
+            userMsg1.put("role", "user");
+            userMsg1.put("content", prompt);
+            requestBody.put("messages", Arrays.asList(sysMsg1, userMsg1));
+            requestBody.put("temperature", 0.3);
+            requestBody.put("max_tokens", 4000);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(baseUrl, entity, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode choices = root.path("choices");
+                if (choices.isArray() && choices.size() > 0) {
+                    return choices.get(0).path("message").path("content").asText(null);
+                }
+            }
+            return null;
+        } catch (Exception e) {
+            System.out.println("AI生成词汇失败: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * AI生成长难句
+     */
+    public String generateDailySentence(int difficulty) {
+        if (apiKey == null || apiKey.contains("your-api-key")) {
+            return null;
+        }
+        try {
+            String diffLabel = difficulty == 1 ? "基础" : (difficulty == 2 ? "进阶" : "冲刺");
+            String prompt = "你是一位考研英语长难句分析专家。请生成一道适合考研英语" + diffLabel + "阶段的长难句。\n\n" +
+                "要求：\n" +
+                "1. 句子长度30-60词，包含考研英语常见的语法结构（定语从句、状语从句、非谓语动词、倒装等）\n" +
+                "2. 内容可以是科技、社会、经济、教育等考研常见话题\n" +
+                "3. 必须包含：sentenceEn(英文原句)、sentenceCn(中文翻译)、grammarAnalysis(详细的语法结构分析，包括主谓宾、从句拆解、关键语法点)、keyWords(关键词和生词，用逗号分隔，格式：word:释义)\n\n" +
+                "请严格按以下JSON格式返回（只返回JSON，不要其他说明）：\n" +
+                "{\"sentenceEn\":\"英文原句\",\"sentenceCn\":\"中文翻译\",\"grammarAnalysis\":\"语法分析\",\"keyWords\":\"word1:释义1, word2:释义2\"}";
+
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("model", model);
+            Map<String, String> sysMsg2 = new HashMap<>();
+            sysMsg2.put("role", "system");
+            sysMsg2.put("content", "你是考研英语长难句分析专家。严格按JSON格式返回。");
+            Map<String, String> userMsg2 = new HashMap<>();
+            userMsg2.put("role", "user");
+            userMsg2.put("content", prompt);
+            requestBody.put("messages", Arrays.asList(sysMsg2, userMsg2));
+            requestBody.put("temperature", 0.7);
+            requestBody.put("max_tokens", 2000);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(baseUrl, entity, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode choices = root.path("choices");
+                if (choices.isArray() && choices.size() > 0) {
+                    return choices.get(0).path("message").path("content").asText(null);
+                }
+            }
+            return null;
+        } catch (Exception e) {
+            System.out.println("AI生成长难句失败: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * AI课程助手 - 基于视频课程内容回答问题
+     */
+    public String courseAssistant(String userMessage, String courseTitle, String courseDescription) {
+        if (apiKey == null || apiKey.contains("your-api-key")) {
+            return "AI服务尚未配置，请联系管理员。";
+        }
+        try {
+            String systemPrompt = "你是一位考研英语辅导老师。学生正在观看视频课程《" + courseTitle + "》。\n" +
+                "课程简介：" + (courseDescription != null ? courseDescription : "暂无") + "\n\n" +
+                "请根据课程主题，耐心解答学生的问题。回答要简洁、准确、有针对性。" +
+                "如果学生问的问题和课程无关，也请尽量帮助解答。";
+
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("model", model);
+            Map<String, String> sysMsg3 = new HashMap<>();
+            sysMsg3.put("role", "system");
+            sysMsg3.put("content", systemPrompt);
+            Map<String, String> userMsg3 = new HashMap<>();
+            userMsg3.put("role", "user");
+            userMsg3.put("content", userMessage);
+            requestBody.put("messages", Arrays.asList(sysMsg3, userMsg3));
+            requestBody.put("temperature", 0.5);
+            requestBody.put("max_tokens", 1000);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(baseUrl, entity, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode choices = root.path("choices");
+                if (choices.isArray() && choices.size() > 0) {
+                    return choices.get(0).path("message").path("content").asText("抱歉，暂时无法回答。");
+                }
+            }
+            return "抱歉，AI服务暂时无法响应。";
+        } catch (Exception e) {
+            return "抱歉，AI服务调用失败。";
+        }
+    }
 }

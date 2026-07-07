@@ -226,6 +226,26 @@
               <el-icon class="quick-arrow"><ArrowRight /></el-icon>
             </div>
           </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToVocabBook">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #5856D6, #7B68EE);">📖</div>
+              <div class="quick-text">
+                <div class="quick-name">单词本</div>
+                <div class="quick-desc">AI生成词汇背诵</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
+          <el-col :span="8" :sm="12" :xs="24">
+            <div class="quick-card" @click="goToDailySentence">
+              <div class="quick-icon" style="background: linear-gradient(135deg, #FF2D55, #E91E63);">📝</div>
+              <div class="quick-text">
+                <div class="quick-name">每日长难句</div>
+                <div class="quick-desc">AI分析语法结构</div>
+              </div>
+              <el-icon class="quick-arrow"><ArrowRight /></el-icon>
+            </div>
+          </el-col>
         </el-row>
       </div>
     </div>
@@ -314,6 +334,8 @@ const goToPlanApply = () => router.push('/student/plan-apply')
 const goToProductCenter = () => router.push('/student/product-center')
 const goToVideoCourse = () => router.push('/student/video-course')
 const goToMyOrder = () => router.push('/student/my-order')
+const goToVocabBook = () => router.push('/student/vocab-book')
+const goToDailySentence = () => router.push('/student/daily-sentence')
 
 const handleLogout = () => {
   localStorage.removeItem('token')

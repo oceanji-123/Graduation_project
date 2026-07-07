@@ -59,6 +59,34 @@
               <span class="info-value">{{ videoInfo.description || '暂无描述' }}</span>
             </div>
           </el-card>
+
+          <!-- AI 课程助手 -->
+          <el-card class="ai-assistant-card">
+            <template #header>
+              <span>AI 课程助手</span>
+            </template>
+            <div class="chat-messages" ref="chatRef">
+              <div v-if="chatMessages.length === 0" class="chat-empty">
+                <div class="chat-empty-icon">🤖</div>
+                <div class="chat-empty-text">有什么关于课程的问题可以问我</div>
+              </div>
+              <div v-for="(msg, idx) in chatMessages" :key="idx" class="chat-msg" :class="'msg-' + msg.role">
+                <div class="msg-bubble">{{ msg.content }}</div>
+              </div>
+              <div v-if="aiLoading" class="chat-msg msg-ai">
+                <div class="msg-bubble typing">AI 正在思考中...</div>
+              </div>
+            </div>
+            <div class="chat-input">
+              <el-input
+                v-model="chatInput"
+                placeholder="输入问题..."
+                @keyup.enter="sendChat"
+                size="small"
+              />
+              <el-button type="primary" size="small" :loading="aiLoading" @click="sendChat">发送</el-button>
+            </div>
+          </el-card>
         </el-col>
       </el-row>
     </div>
@@ -66,7 +94,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request from '@/api'
@@ -79,6 +107,10 @@ const purchased = ref(false)
 const isFree = ref(false)
 const loadDone = ref(false)
 const buying = ref(false)
+const chatInput = ref('')
+const chatMessages = ref([])
+const aiLoading = ref(false)
+const chatRef = ref(null)
 
 onMounted(() => {
   const role = localStorage.getItem('role')
@@ -132,6 +164,30 @@ const buyAndPlay = async () => {
 }
 
 const goBack = () => router.push('/student/video-course')
+
+const sendChat = async () => {
+  if (!chatInput.value.trim() || aiLoading.value) return
+  const msg = chatInput.value.trim()
+  chatMessages.value.push({ role: 'user', content: msg })
+  chatInput.value = ''
+  aiLoading.value = true
+  try {
+    const res = await request.post('/course-assistant/chat', {
+      message: msg,
+      courseTitle: videoInfo.value.title || '',
+      courseDescription: videoInfo.value.description || ''
+    })
+    const data = res.data || res
+    chatMessages.value.push({ role: 'ai', content: data.answer || data || '无法回答' })
+    nextTick(() => {
+      if (chatRef.value) chatRef.value.scrollTop = chatRef.value.scrollHeight
+    })
+  } catch (err) {
+    chatMessages.value.push({ role: 'ai', content: '请求失败，请稍后重试' })
+  } finally {
+    aiLoading.value = false
+  }
+}
 
 const handleLogout = () => {
   localStorage.removeItem('token')
@@ -233,5 +289,72 @@ const handleLogout = () => {
 .price {
   color: #f56c6c;
   font-weight: bold;
+}
+
+.ai-assistant-card {
+  margin-top: 16px;
+}
+
+.chat-messages {
+  height: 240px;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.chat-empty {
+  text-align: center;
+  padding: 30px 0;
+  color: #999;
+}
+
+.chat-empty-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.chat-empty-text {
+  font-size: 13px;
+}
+
+.chat-msg {
+  margin-bottom: 10px;
+}
+
+.msg-user {
+  text-align: right;
+}
+
+.msg-user .msg-bubble {
+  display: inline-block;
+  background: #007AFF;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 12px 12px 2px 12px;
+  font-size: 13px;
+  max-width: 85%;
+  word-break: break-word;
+}
+
+.msg-ai .msg-bubble {
+  display: inline-block;
+  background: #F0F0F0;
+  color: #333;
+  padding: 8px 12px;
+  border-radius: 12px 12px 12px 2px;
+  font-size: 13px;
+  max-width: 85%;
+  word-break: break-word;
+  line-height: 1.6;
+}
+
+.typing {
+  color: #999;
+  font-style: italic;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
 }
 </style>

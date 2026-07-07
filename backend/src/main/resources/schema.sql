@@ -167,3 +167,44 @@ CREATE TABLE IF NOT EXISTS sys_config (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统配置表';
+
+-- 14. 单词本表
+CREATE TABLE IF NOT EXISTS vocab_word (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    word VARCHAR(50) NOT NULL COMMENT '英文单词',
+    phonetic VARCHAR(100) COMMENT '音标',
+    meaning_cn VARCHAR(500) NOT NULL COMMENT '中文释义',
+    frequency VARCHAR(20) COMMENT '词频等级：高频/中频/低频',
+    difficulty TINYINT NOT NULL DEFAULT 1 COMMENT '难度：1基础/2进阶/3冲刺',
+    root_affix VARCHAR(255) COMMENT '词根词缀',
+    example_sentence TEXT COMMENT '英文例句',
+    example_cn TEXT COMMENT '例句中文翻译',
+    synonyms VARCHAR(500) COMMENT '近义词',
+    collocation VARCHAR(500) COMMENT '常用搭配',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='单词本表';
+
+-- 15. 用户单词背诵记录表
+CREATE TABLE IF NOT EXISTS user_vocab_record (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '学生ID',
+    word_id BIGINT NOT NULL COMMENT '单词ID',
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '掌握状态：0未学习/1已掌握/2模糊/3未掌握',
+    review_count INT NOT NULL DEFAULT 0 COMMENT '复习次数',
+    last_review_time DATETIME COMMENT '最后复习时间',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    UNIQUE KEY idx_user_word (user_id, word_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户单词背诵记录表';
+
+-- 16. 每日长难句表
+CREATE TABLE IF NOT EXISTS daily_sentence (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    sentence_en TEXT NOT NULL COMMENT '英文长难句',
+    sentence_cn TEXT NOT NULL COMMENT '中文翻译',
+    grammar_analysis TEXT COMMENT '语法分析',
+    key_words VARCHAR(500) COMMENT '关键词/生词',
+    difficulty TINYINT NOT NULL DEFAULT 2 COMMENT '难度：1基础/2进阶/3冲刺',
+    source VARCHAR(100) COMMENT '来源（考研真题/模拟等）',
+    show_date VARCHAR(10) COMMENT '展示日期（YYYY-MM-DD）',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='每日长难句表';

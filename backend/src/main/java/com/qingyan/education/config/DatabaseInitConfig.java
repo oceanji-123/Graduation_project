@@ -153,6 +153,59 @@ public class DatabaseInitConfig implements CommandLineRunner {
                 "('exam.default_count', '20', '模拟考试默认题数')," +
                 "('exam.default_time', '30', '模拟考试默认时长（分钟）')");
 
+            // 检查并创建 vocab_word 表
+            ResultSet vocabTables = metaData.getTables(null, null, "vocab_word", null);
+            if (!vocabTables.next()) {
+                stmt.execute("CREATE TABLE vocab_word (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT," +
+                    "word VARCHAR(50) NOT NULL COMMENT '英文单词'," +
+                    "phonetic VARCHAR(100) COMMENT '音标'," +
+                    "meaning_cn VARCHAR(500) NOT NULL COMMENT '中文释义'," +
+                    "frequency VARCHAR(20) COMMENT '词频等级'," +
+                    "difficulty TINYINT NOT NULL DEFAULT 1 COMMENT '难度1基础/2进阶/3冲刺'," +
+                    "root_affix VARCHAR(255) COMMENT '词根词缀'," +
+                    "example_sentence TEXT COMMENT '英文例句'," +
+                    "example_cn TEXT COMMENT '例句中文翻译'," +
+                    "synonyms VARCHAR(500) COMMENT '近义词'," +
+                    "collocation VARCHAR(500) COMMENT '常用搭配'," +
+                    "create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='单词本表'");
+                System.out.println("vocab_word 表创建成功");
+            }
+
+            // 检查并创建 user_vocab_record 表
+            ResultSet vocabRecTables = metaData.getTables(null, null, "user_vocab_record", null);
+            if (!vocabRecTables.next()) {
+                stmt.execute("CREATE TABLE user_vocab_record (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT," +
+                    "user_id BIGINT NOT NULL," +
+                    "word_id BIGINT NOT NULL," +
+                    "status TINYINT NOT NULL DEFAULT 0 COMMENT '0未学习/1已掌握/2模糊/3未掌握'," +
+                    "review_count INT NOT NULL DEFAULT 0," +
+                    "last_review_time DATETIME," +
+                    "create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP," +
+                    "UNIQUE KEY idx_user_word (user_id, word_id)" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户单词背诵记录表'");
+                System.out.println("user_vocab_record 表创建成功");
+            }
+
+            // 检查并创建 daily_sentence 表
+            ResultSet sentenceTables = metaData.getTables(null, null, "daily_sentence", null);
+            if (!sentenceTables.next()) {
+                stmt.execute("CREATE TABLE daily_sentence (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT," +
+                    "sentence_en TEXT NOT NULL COMMENT '英文长难句'," +
+                    "sentence_cn TEXT NOT NULL COMMENT '中文翻译'," +
+                    "grammar_analysis TEXT COMMENT '语法分析'," +
+                    "key_words VARCHAR(500) COMMENT '关键词'," +
+                    "difficulty TINYINT NOT NULL DEFAULT 2 COMMENT '难度'," +
+                    "source VARCHAR(100) COMMENT '来源'," +
+                    "show_date VARCHAR(10) COMMENT '展示日期'," +
+                    "create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='每日长难句表'");
+                System.out.println("daily_sentence 表创建成功");
+            }
+
             System.out.println("数据库表结构更新完成，默认数据初始化完成");
         } catch (Exception e) {
             System.out.println("数据库表结构更新失败: " + e.getMessage());

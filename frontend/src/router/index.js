@@ -94,6 +94,18 @@ const routes = [
     meta: { role: '0' }
   },
   {
+    path: '/student/vocab-book',
+    name: 'StudentVocabBook',
+    component: () => import('../views/student/VocabBook.vue'),
+    meta: { role: '0' }
+  },
+  {
+    path: '/student/daily-sentence',
+    name: 'StudentDailySentence',
+    component: () => import('../views/student/DailySentence.vue'),
+    meta: { role: '0' }
+  },
+  {
     path: '/teacher/home',
     name: 'TeacherHome',
     component: () => import('../views/teacher/Home.vue'),
