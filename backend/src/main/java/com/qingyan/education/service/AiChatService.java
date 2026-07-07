@@ -389,4 +389,70 @@ public class AiChatService {
             return "抱歉，AI服务调用失败。";
         }
     }
+
+    /**
+     * AI生成考研英语题目
+     * @param questionType 0=选择题(语法/词汇), 1=判断题
+     * @param difficulty 1=简单, 2=中等, 3=困难
+     * @param count 生成数量
+     * @return JSON字符串
+     */
+    public String generateExamQuestions(Integer questionType, Integer difficulty, Integer count) {
+        if (apiKey == null || apiKey.contains("your-api-key")) {
+            return null;
+        }
+        try {
+            String diffLabel = difficulty == 1 ? "简单" : (difficulty == 2 ? "中等" : "困难");
+            String typeLabel = questionType == 0 ? "选择题" : "判断题";
+            String contentType = questionType == 0 ? "语法或词汇辨析" : "语法判断";
+
+            String prompt = "你是一位考研英语命题专家。请生成" + count + "道" + diffLabel + "难度的考研英语" + typeLabel + "，内容围绕" + contentType + "。\n\n" +
+                "要求：\n" +
+                "1. 每道题必须有明确且唯一的正确答案\n" +
+                "2. 干扰项必须具有迷惑性，但不能有歧义导致多个正确答案\n" +
+                "3. 题干和选项必须使用英文\n" +
+                "4. 解析用中文说明为什么选这个答案\n" +
+                "5. 难度标准：\n" +
+                "   - 简单：基础语法、常见词汇搭配\n" +
+                "   - 中等：复合句结构、近义词辨析、时态语态综合运用\n" +
+                "   - 困难：长难句分析、虚拟语气、倒装、独立主格等高级语法\n\n" +
+                "请严格按以下JSON数组格式返回（只返回JSON，不要其他说明）：\n" +
+                "[{\"title\":\"题干英文\",\"optionA\":\"选项A\",\"optionB\":\"选项B\",\"optionC\":\"选项C\",\"optionD\":\"选项D\",\"answer\":\"A\",\"analysis\":\"中文解析\"}]\n\n" +
+                "注意：\n" +
+                "- answer只能是A/B/C/D中的一个\n" +
+                "- 题干必须是完整的英文句子或填空\n" +
+                "- 判断题也用同样的4选项格式，但A=正确，B=错误，C和D留空字符串\"\"";
+
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("model", model);
+            Map<String, String> sysMsg4 = new HashMap<>();
+            sysMsg4.put("role", "system");
+            sysMsg4.put("content", "你是考研英语命题专家。严格按JSON数组格式返回题目数据。确保每道题只有一个正确答案。");
+            Map<String, String> userMsg4 = new HashMap<>();
+            userMsg4.put("role", "user");
+            userMsg4.put("content", prompt);
+            requestBody.put("messages", Arrays.asList(sysMsg4, userMsg4));
+            requestBody.put("temperature", 0.4);
+            requestBody.put("max_tokens", 4000);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(baseUrl, entity, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                JsonNode choices = root.path("choices");
+                if (choices.isArray() && choices.size() > 0) {
+                    return choices.get(0).path("message").path("content").asText(null);
+                }
+            }
+            return null;
+        } catch (Exception e) {
+            System.out.println("AI生成题目失败: " + e.getMessage());
+            return null;
+        }
+    }
 }

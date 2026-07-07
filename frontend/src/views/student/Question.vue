@@ -36,13 +36,19 @@
         <div class="question-actions">
           <el-button type="primary" @click="handleSubmit" :disabled="!selectedAnswer || submitted">提交答案</el-button>
           <el-button @click="handleNext" :disabled="submitted === false">下一题</el-button>
+          <el-button type="success" plain @click="showAiDialog = true">AI出题</el-button>
         </div>
       </el-card>
     </div>
     <div class="apple-content" v-else>
-      <el-empty description="暂无题目" />
+      <el-empty description="暂无题目">
+        <template #default>
+          <el-button type="primary" @click="showAiDialog = true">AI 智能出题</el-button>
+        </template>
+      </el-empty>
     </div>
 
+    <!-- 答题结果弹窗 -->
     <el-dialog title="答题结果" v-model="resultVisible" width="500px">
       <div class="result-content">
         <div class="result-icon" :class="isCorrect ? 'correct' : 'wrong'">
@@ -57,6 +63,33 @@
       </div>
       <template #footer>
         <el-button @click="closeResult">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- AI出题弹窗 -->
+    <el-dialog title="AI 智能出题" v-model="showAiDialog" width="450px">
+      <el-form label-width="100px">
+        <el-form-item label="题型">
+          <el-radio-group v-model="aiForm.questionType">
+            <el-radio-button :label="0">选择题</el-radio-button>
+            <el-radio-button :label="1">判断题</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="难度">
+          <el-radio-group v-model="aiForm.difficulty">
+            <el-radio-button :label="1">简单</el-radio-button>
+            <el-radio-button :label="2">中等</el-radio-button>
+            <el-radio-button :label="3">困难</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="数量">
+          <el-slider v-model="aiForm.count" :min="3" :max="20" :step="1" show-stops />
+          <div style="text-align:center;color:#909399;font-size:13px">{{ aiForm.count }} 道</div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="showAiDialog = false">取消</el-button>
+        <el-button type="primary" :loading="aiGenerating" @click="handleAiGenerate">开始生成</el-button>
       </template>
     </el-dialog>
   </div>
@@ -115,10 +148,7 @@ const handleLogout = () => {
 const loadData = async () => {
   try {
     const res = await request.get('/question/student/list', {
-      params: {
-        pageNum: page.value,
-        pageSize: pageSize.value
-      }
+      params: { pageNum: page.value, pageSize: pageSize.value }
     })
     questionList.value = res.list || res.data || []
     total.value = res.total || 0
@@ -139,12 +169,10 @@ const handleSubmit = async () => {
     return
   }
   try {
-    console.log('提交答案:', { questionId: currentQuestion.value.id, userAnswer: selectedAnswer.value })
     const res = await request.post('/question/submit', {
       questionId: currentQuestion.value.id,
       userAnswer: selectedAnswer.value
     })
-    console.log('提交结果:', res)
     const resultData = res.data || res
     isCorrect.value = resultData.isCorrect || resultData.correct || false
     correctAnswerText.value = resultData.correctAnswer || currentQuestion.value?.answer || ''
@@ -152,7 +180,6 @@ const handleSubmit = async () => {
     submitted.value = true
     resultVisible.value = true
   } catch (err) {
-    console.error('提交失败:', err)
     ElMessage.error(err)
   }
 }
@@ -174,6 +201,44 @@ const handleNext = () => {
     }
     page.value++
     loadData()
+  }
+}
+
+// AI出题
+const showAiDialog = ref(false)
+const aiGenerating = ref(false)
+const aiForm = ref({
+  questionType: 0,
+  difficulty: 1,
+  count: 5
+})
+
+const handleAiGenerate = async () => {
+  aiGenerating.value = true
+  try {
+    const res = await request.post('/question/ai-generate', null, {
+      params: {
+        questionType: aiForm.value.questionType,
+        difficulty: aiForm.value.difficulty,
+        count: aiForm.value.count
+      },
+      timeout: 60000
+    })
+    const data = res.data || res
+    const count = data.count || 0
+    if (count > 0) {
+      ElMessage.success(`成功生成 ${count} 道题目`)
+      showAiDialog.value = false
+      // 加载新生成的题目，只取第一页最新题目
+      page.value = 1
+      loadData()
+    } else {
+      ElMessage.warning('生成失败，请重试')
+    }
+  } catch (err) {
+    ElMessage.error(err?.response?.data?.msg || '生成失败')
+  } finally {
+    aiGenerating.value = false
   }
 }
 </script>
